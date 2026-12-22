@@ -322,7 +322,17 @@ async function servirArquivo(res, arquivo, extraHeaders = {}) {
 const THREE_BUILD = path.join(ROOT, "node_modules", "three", "build");
 const THREE_ADDONS = path.join(ROOT, "node_modules", "three", "examples", "jsm");
 
+// Só aceita pedidos feitos para este computador pelo próprio Forja3D. Assim um site
+// aberto no navegador não consegue usar a API (nem gastar a sua cota com o seu token).
+const HOSTS_OK = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`]);
+const ORIGENS_OK = new Set([...HOSTS_OK].map((h) => `http://${h}`));
+
 const server = http.createServer(async (req, res) => {
+  if (!HOSTS_OK.has(String(req.headers.host || "").toLowerCase())) return enviarJson(res, 403, { erro: "Host não permitido." });
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    if (req.headers.origin && !ORIGENS_OK.has(req.headers.origin)) return enviarJson(res, 403, { erro: "Origem não permitida." });
+    if (!/^application\/json\b/i.test(req.headers["content-type"] || "")) return enviarJson(res, 415, { erro: "Use application/json." });
+  }
   const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
   const p = decodeURIComponent(url.pathname);
   try {
