@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trilha Sem Fim — prévia</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-family: system-ui, "Segoe UI", sans-serif; }
+  canvas { display: block; }
+  .hud { position: fixed; left: 0; right: 0; text-align: center; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.85); pointer-events: none; }
+  #topo { top: 12px; }
+  #distancia { font-weight: 700; font-size: 28px; }
+  #nivel { font-size: 13px; opacity: .85; margin-top: 2px; }
+  #baixo { bottom: 10px; font-size: 13px; opacity: .9; }
+  #velocidade { bottom: 34px; font-weight: 700; font-size: 20px; }
+  #folego { position: fixed; left: 50%; bottom: 66px; width: 220px; height: 6px; margin-left: -110px; background: rgba(0,0,0,.45); border-radius: 3px; overflow: hidden; display: none; }
+  #folego > div { height: 100%; width: 100%; background: #fff; }
+  #aviso { position: fixed; top: 24%; left: 10%; right: 10%; text-align: center; color: #fff; font-size: 21px; font-weight: 600; text-shadow: 0 1px 5px #000; opacity: 0; transition: opacity .4s; pointer-events: none; white-space: pre-line; }
+  #vinheta { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 50%, rgba(0,0,0,1) 120%); opacity: .35; }
+  #clarao { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+  #preto { position: fixed; inset: 0; background: #000; color: #ebe1d7; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; transition: opacity .9s; pointer-events: none; }
+  #preto .grande { font-family: "Courier New", monospace; font-size: 38px; letter-spacing: 1px; }
+  #preto .linha { font-size: 26px; font-weight: 700; color: #fff; margin: 6px; transition: opacity .6s; }
+  #preto .pequeno { font-size: 16px; margin-top: 16px; opacity: .85; }
+  #selo { position: fixed; top: 10px; left: 12px; color: #fff; font-size: 12px; opacity: .7; text-shadow: 0 1px 3px #000; pointer-events: none; }
+</style>
+<script type="importmap">
+  { "imports": { "three": "/vendor/three.module.js", "three/addons/": "/vendor/addons/" } }
+</script>
+</head>
+<body>
+<div id="vinheta"></div>
+<div class="hud" id="topo"><div id="distancia">0 m</div><div id="nivel"></div></div>
+<div id="folego"><div></div></div>
+<div class="hud" id="velocidade">0 km/h</div>
+<div class="hud" id="baixo">W pedala · S freia · A/D vira · segure Q (ou botão direito) para olhar para trás · V vista de cima · R recomeça</div>
+<div id="aviso"></div>
+<div id="clarao"></div>
+<div id="selo">Prévia no navegador. O jogo de verdade é o TrilhaSemFim.rbxlx no Roblox Studio.</div>
+<div id="preto"><div class="linha" id="l1">carregando a trilha...</div><div class="linha" id="l2"></div><div class="pequeno" id="l3"></div></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+// O seu modelo, com a textura limpa (cópia de jogo/modelos/Mascarado.glb)
+const MODELO = '/trilha/mascarado.glb';
+
+// Mesmos valores do Config.lua. Na prévia ele aparece mais cedo, para dar para ver logo.
+const CFG = {
+  VEL_TRILHA: 46, VEL_GRAMA: 30, ACEL: 15, FREIO: 45, PERDA: 4, CURVA_DEVAGAR: 2.4, CURVA_RAPIDO: 1.25, LADEIRA: 22,
+  OLHAR_MAX: 2.6, OLHAR_RECARGA: 0.6,
+  ALTURA_MONSTRO: 11.5, ALTURA_ROSTO: 0.833, LADO_ROSTO: 0.031,
+  PRIMEIRA_APARICAO: 450, DIST_APARICAO: 230, ESPERA: [6, 10], ATRAS: 140,
+  BONUS: [5, 8, 12], VEL_MIN: 26, PEGAR: 4.5, TELEPORTE: 280, EMBOSCADA: [28, 48], ALCANCE: [420, 360, 230],
+  NIVEIS: [{ inicio: 0, nome: 'NÍVEL 0 — Tarde tranquila' }, { inicio: 2600, nome: 'NÍVEL 1 — Entardecer' }, { inicio: 5600, nome: 'NÍVEL 2 — Apagão' }],
+  STUD_M: 0.28,
+};
+
+// ---------- Mundo.lua (as mesmas contas) ----------
+const { sin, cos, sqrt, floor, abs } = Math;
+const M = { CHUNK: 192, GRADE: 64, COLUNAS: 3, BORDA: 212, TETO: 110, RAIO_COLUNA: 5, LARGURA_TRILHA: 10, ACOSTAMENTO: 14, LIVRE: 18, Y_MIN: -12, Y_MAX: 40, LARGADA_Z: 8 };
+M.trilhaX = (z) => 34 * sin(z * 0.0093 + 0.6) + 17 * sin(z * 0.023 + 2.1) + 3 * sin(z * 0.055 + 4.0);
+M.trilhaDX = (z) => 34 * 0.0093 * cos(z * 0.0093 + 0.6) + 17 * 0.023 * cos(z * 0.023 + 2.1) + 3 * 0.055 * cos(z * 0.055 + 4.0);
+M.alturaTrilha = (z) => 9 + 4 * sin(z * 0.012 + 1.0) + 2.5 * sin(z * 0.031 + 0.5);
+M.alturaMorros = (x, z) => 9 + 7 * sin(x * 0.031 + 1.3) * cos(z * 0.019 + 0.4) + 4.5 * sin(z * 0.043 + x * 0.012 + 2.2)
+  + 3 * cos(x * 0.067 - z * 0.029 + 0.9) + 2 * sin(x * 0.11 + z * 0.083);
+M.distTrilha = (x, z) => { const d = M.trilhaDX(z); return abs(x - M.trilhaX(z)) / sqrt(1 + d * d); };
+M.altura = (x, z) => {
+  const d = M.distTrilha(x, z), meia = M.LARGURA_TRILHA / 2, ht = M.alturaTrilha(z) - 0.4;
+  if (d <= meia) return ht;
+  const hm = M.alturaMorros(x, z);
+  if (d >= meia + M.ACOSTAMENTO) return hm;
+  let t = (d - meia) / M.ACOSTAMENTO; t = t * t * (3 - 2 * t);
+  return ht + (hm - ht) * t;
+};
+M.direcaoTrilha = (z) => { const dx = M.trilhaDX(z), n = sqrt(1 + dx * dx); return [dx / n, 1 / n]; };
+M.sorteio = (a, b) => { const s = sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - floor(s); };
+const cacheCasas = new Map();
+M.casas = (i) => {
+  if (cacheCasas.has(i)) return cacheCasas.get(i);
+  const lista = [];
+  for (let k = 1; k <= 2; k++) {
+    if (M.sorteio(i, k * 7.1) < (k === 1 ? 0.62 : 0.22)) {
+      const z = i * M.CHUNK + 30 + M.sorteio(i, k * 3.3) * 132;
+      const lado = M.sorteio(i, k * 5.7) < 0.5 ? -1 : 1;
+      const x = M.trilhaX(z) + lado * (24 + M.sorteio(i, k * 9.9) * 26);
+      let ok = abs(x) < M.BORDA - 30 && abs(z - M.LARGADA_Z) > 50 && M.distTrilha(x, z) > 19;
+      for (const o of lista) if ((o.x - x) ** 2 + (o.z - z) ** 2 < 1600) ok = false;
+      if (ok) lista.push({ x, z, giro: (lado > 0 ? Math.PI / 2 : -Math.PI / 2) + (M.sorteio(i, k * 2.2) - 0.5) * 0.6 });
+    }
+  }
+  cacheCasas.set(i, lista);
+  return lista;
+};
+M.casaPerto = (x, z, raio) => {
+  const i = floor(z / M.CHUNK);
+  for (let j = i - 1; j <= i + 1; j++) for (const c of M.casas(j)) if ((c.x - x) ** 2 + (c.z - z) ** 2 < raio * raio) return true;
+  return false;
+};
+M.temColuna = (gx, gz) => {
+  const x = gx * M.GRADE, z = gz * M.GRADE;
+  return M.distTrilha(x, z) >= M.LIVRE && !M.casaPerto(x, z, 18);
+};
+M.planejar = (i) => {
+  const plano = { colunas: [], arcos: [], casas: M.casas(i) }, g = M.GRADE, fileiras = floor(M.CHUNK / g);
+  for (let f = 0; f < fileiras; f++) {
+    const gz = i * fileiras + f;
+    for (let gx = -M.COLUNAS; gx <= M.COLUNAS; gx++) {
+      if (!M.temColuna(gx, gz)) continue;
+      plano.colunas.push({ x: gx * g, z: gz * g });
+      if (gx < M.COLUNAS && M.temColuna(gx + 1, gz)) plano.arcos.push({ x1: gx * g, z1: gz * g, x2: (gx + 1) * g, z2: gz * g });
+      if (M.temColuna(gx, gz + 1)) plano.arcos.push({ x1: gx * g, z1: gz * g, x2: gx * g, z2: (gz + 1) * g });
+    }
+  }
+  return plano;
+};
+const nivelDe = (z) => { let n = 1; CFG.NIVEIS.forEach((nv, k) => { if (z >= nv.inicio) n = k + 1; }); return n; };
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+// ---------- cena ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+document.body.prepend(renderer.domElement);
+
+const cena = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(80, innerWidth / innerHeight, 0.1, 2500);
+cena.add(camera);
+cena.fog = new THREE.Fog(0xf0f0eb, 40, 800);
+const cor = (r, g, b) => new THREE.Color().setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace);
+cena.background = cor(207, 227, 245);
+
+// brilho "estourado" nas partes claras, como o Bloom do Roblox
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, samples: 4 }));
+composer.setPixelRatio(renderer.getPixelRatio());
+composer.addPass(new RenderPass(cena, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.32, 0.55, 0.95);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+const ceu = new THREE.HemisphereLight(0xffffff, 0x8a8a80, 1.1);
+const sol = new THREE.DirectionalLight(0xffffff, 2.4);
+sol.castShadow = true;
+sol.shadow.mapSize.set(2048, 2048);
+Object.assign(sol.shadow.camera, { left: -240, right: 240, top: 240, bottom: -240, near: 10, far: 900 });
+sol.shadow.bias = -0.0004;
+cena.add(ceu, sol, sol.target);
+const DIR_SOL = new THREE.Vector3(-0.35, 0.85, 0.4).normalize();
+const UP = new THREE.Vector3(0, 1, 0);
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  composer.setSize(innerWidth, innerHeight);
+});
+
+// ---------- texturas (geradas aqui mesmo; no Roblox são os materiais Plaster, Grass etc.) ----------
+function ruidoTile(celulas, semente) {
+  // ruído que se repete sem emenda na borda da textura
+  const h = (i, j) => M.sorteio(((i % celulas) + celulas) % celulas + semente * 17.3, ((j % celulas) + celulas) % celulas + semente * 5.1);
+  return (u, v) => {
+    const fx = u * celulas, fy = v * celulas, i = floor(fx), j = floor(fy), a = fx - i, b = fy - j;
+    const su = a * a * (3 - 2 * a), sv = b * b * (3 - 2 * b);
+    const p00 = h(i, j), p10 = h(i + 1, j), p01 = h(i, j + 1), p11 = h(i + 1, j + 1);
+    return p00 + (p10 - p00) * su + (p01 - p00) * sv + (p00 - p10 - p01 + p11) * su * sv;
+  };
+}
+function textura(tamanho, valor) {
+  const c = document.createElement('canvas');
+  c.width = c.height = tamanho;
+  const g = c.getContext('2d'), img = g.createImageData(tamanho, tamanho);
+  for (let y = 0; y < tamanho; y++) for (let x = 0; x < tamanho; x++) {
+    const v = clamp(Math.round(valor(x / tamanho, y / tamanho) * 255), 0, 255), k = (y * tamanho + x) * 4;
+    img.data[k] = img.data[k + 1] = img.data[k + 2] = v; img.data[k + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.NoColorSpace; // só escurece um pouco a cor de baixo
+  t.anisotropy = 8;
+  return t;
+}
+const nA = ruidoTile(6, 1), nB = ruidoTile(24, 2), nC = ruidoTile(96, 3), nD = ruidoTile(192, 4);
+const TEX = {
+  gesso: textura(256, (u, v) => 0.9 + 0.05 * nA(u, v) + 0.035 * nB(u, v) + 0.015 * nC(u, v)),
+  chao: textura(512, (u, v) => 0.7 + 0.12 * nB(u, v) + 0.12 * nC(u, v) + 0.1 * nD(u, v)),
+  telha: textura(256, (u, v) => {
+    const fileira = (v * 8) % 1, desloca = floor(v * 8) % 2 ? 0.5 : 0;
+    const junta = ((u * 8 + desloca) % 1) < 0.05 ? 0.8 : 1;
+    return (0.66 + 0.3 * Math.pow(fileira, 0.6)) * junta * (0.94 + 0.06 * nC(u, v));
+  }),
+};
+
+const MAT = {
+  branco: new THREE.MeshStandardMaterial({ color: cor(238, 238, 232), roughness: 0.9, map: TEX.gesso }),
+  sombra: new THREE.MeshStandardMaterial({ color: cor(226, 226, 220), roughness: 0.9, map: TEX.gesso }),
+  rosa: new THREE.MeshStandardMaterial({ color: cor(240, 170, 182), roughness: 0.92, map: TEX.gesso }),
+  rosaEscuro: new THREE.MeshStandardMaterial({ color: cor(205, 120, 135), roughness: 0.9, map: TEX.gesso }),
+  cinza: new THREE.MeshStandardMaterial({ color: cor(170, 170, 178), roughness: 0.95, map: TEX.telha }),
+  base: new THREE.MeshStandardMaterial({ color: cor(212, 210, 204), roughness: 0.95, map: TEX.gesso }),
+  vidro: new THREE.MeshStandardMaterial({ color: cor(52, 66, 82), roughness: 0.2, metalness: 0.3 }),
+  moldura: new THREE.MeshStandardMaterial({ color: cor(246, 246, 244), roughness: 0.8 }),
+  luz: new THREE.MeshStandardMaterial({ color: cor(255, 253, 245), emissive: cor(255, 253, 245), emissiveIntensity: 1.3 }),
+  terreno: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, map: TEX.chao }),
+};
+// tamanho de cada repetição da textura, em studs
+const ESCALA_UV = { branco: 14, sombra: 14, rosa: 8, rosaEscuro: 8, cinza: 7, base: 10, teto: 14 };
+
+// Coordenadas de textura pelo mundo (as peças grandes não ficam com a textura esticada).
+function uvMundo(geo, escala) {
+  const p = geo.attributes.position, n = geo.attributes.normal, uv = new Float32Array(p.count * 2);
+  for (let k = 0; k < p.count; k++) {
+    const ax = abs(n.getX(k)), ay = abs(n.getY(k)), az = abs(n.getZ(k));
+    let u, v;
+    if (ax >= ay && ax >= az) { u = p.getZ(k); v = p.getY(k); }
+    else if (ay >= az) { u = p.getX(k); v = p.getZ(k); }
+    else { u = p.getX(k); v = p.getY(k); }
+    uv[k * 2] = u / escala; uv[k * 2 + 1] = v / escala;
+  }
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+}
+
+// "CFrame" com matrizes (o Roblox e o three.js usam os mesmos eixos)
+const T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z);
+const R = (rx, ry, rz) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz, 'XYZ'));
+const mul = (...ms) => ms.reduce((a, b) => a.clone().multiply(b));
+const caixa = (sx, sy, sz) => new THREE.BoxGeometry(sx, sy, sz);
+const cilindroX = (comprimento, d, lados = 20) => new THREE.CylinderGeometry(d / 2, d / 2, comprimento, lados).rotateZ(Math.PI / 2);
+
+// ---------- Construtor.lua ----------
+const RAIO = M.RAIO_COLUNA, MEIO_VAO = M.GRADE / 2 - RAIO, MOLA = M.TETO - 3 - MEIO_VAO;
+
+function arco(add, a) {
+  const A = new THREE.Vector3(a.x1, MOLA, a.z1), B = new THREE.Vector3(a.x2, MOLA, a.z2);
+  const dir = B.clone().sub(A).normalize(), centro = A.clone().add(B).multiplyScalar(0.5);
+  const raio = A.distanceTo(B) / 2 - RAIO, atravessado = dir.clone().cross(UP).normalize();
+  let anterior = centro.clone().addScaledVector(dir, raio);
+  for (let k = 1; k <= 6; k++) {
+    const ang = Math.PI * k / 6;
+    const ponto = centro.clone().addScaledVector(dir, raio * cos(ang)).addScaledVector(UP, raio * sin(ang));
+    const meio = anterior.clone().add(ponto).multiplyScalar(0.5);
+    const radial = meio.clone().sub(centro).normalize();
+    const m = new THREE.Matrix4().makeBasis(atravessado, radial, atravessado.clone().cross(radial)).setPosition(meio);
+    add('branco', caixa(4, 3.5, ponto.distanceTo(anterior) + 1), m);
+    anterior = ponto;
+  }
+}
+
+function teto(add, i) {
+  const z0 = i * M.CHUNK, g = M.GRADE, largura = M.BORDA * 2 + 8, y = M.TETO, vao = g - 24;
+  for (let f = 0; f < M.CHUNK / g; f++) {
+    const z = z0 + f * g;
+    add('teto', caixa(largura, 6, 24), T(0, y, z));
+    for (let m = 1; m <= 2; m++) add('teto', caixa(largura, 1.2, 1.2), T(0, y - 1.5, z + 12 + m * vao / 3));
+  }
+  for (let gx = -M.COLUNAS; gx <= M.COLUNAS; gx++) {
+    const x = gx * g;
+    add('teto', caixa(24, 6, M.CHUNK), T(x, y, z0 + M.CHUNK / 2));
+    if (gx < M.COLUNAS) for (let m = 1; m <= 2; m++) add('teto', caixa(1.2, 1.2, M.CHUNK), T(x + 12 + m * vao / 3, y - 1.5, z0 + M.CHUNK / 2));
+  }
+}
+
+function paredes(add, i) {
+  const z0 = i * M.CHUNK, yb = M.Y_MIN - 4, yt = M.TETO + 3;
+  for (const lado of [-1, 1]) {
+    add('branco', caixa(4, yt - yb, M.CHUNK), T(lado * (M.BORDA + 2), (yt + yb) / 2, z0 + M.CHUNK / 2));
+    for (let m = 0; m <= 2; m++) add('luz', caixa(0.4, 34, 13), T(lado * (M.BORDA - 0.1), 58, z0 + 32 + m * 64));
+  }
+  if (i === -1) {
+    const z = -M.CHUNK - 2;
+    add('branco', caixa(M.BORDA * 2 + 8, yt - yb, 4), T(0, (yt + yb) / 2, z));
+    for (let m = -2; m <= 2; m++) add('luz', caixa(13, 34, 0.4), T(m * 64 + 32, 58, z + 2.1));
+  }
+}
+
+function casa(add, c) {
+  const centro = M.altura(c.x, c.z), cg = cos(c.giro), sg = sin(c.giro);
+  let menor = centro;
+  for (const [a, b] of [[8, 6], [-8, 6], [8, -6], [-8, -6]]) menor = Math.min(menor, M.altura(c.x + a * cg + b * sg, c.z - a * sg + b * cg));
+  const base = mul(T(c.x, (menor + centro) / 2, c.z), R(0, c.giro, 0));
+  const p = (mat, sx, sy, sz, off) => add(mat, caixa(sx, sy, sz), mul(base, off));
+  const s = 12 / Math.SQRT2;
+  p('cinza', 18, 9, 14, T(0, -3.5, 0));
+  p('rosa', 16, 11, 12, T(0, 6.5, 0));
+  p('rosa', 16, s, s, mul(T(0, 12, 0), R(Math.PI / 4, 0, 0)));
+  p('cinza', 17.4, 0.8, 10, mul(T(0, 15.28, -3.28), R(-Math.PI / 4, 0, 0)));
+  p('cinza', 17.4, 0.8, 10, mul(T(0, 15.28, 3.28), R(Math.PI / 4, 0, 0)));
+  p('rosaEscuro', 1.8, 5, 1.8, T(4.5, 16.5, 2.6));
+  p('moldura', 3.6, 6.8, 0.3, T(0, 4.4, -6.1));
+  p('rosaEscuro', 2.8, 6.1, 0.34, T(0, 4.1, -6.14));
+  for (const lx of [-5, 5]) { p('moldura', 3.2, 3.4, 0.3, T(lx, 7.2, -6.1)); p('vidro', 2.4, 2.6, 0.34, T(lx, 7.2, -6.14)); }
+  for (const lx of [-8.1, 8.1]) { p('moldura', 0.3, 3.4, 3.2, T(lx, 7.2, 0)); p('vidro', 0.34, 2.6, 2.4, T(lx * 1.005, 7.2, 0)); }
+}
+
+const GRAMA = cor(94, 158, 58), TERRA = cor(128, 97, 66);
+function terreno(i) {
+  const RES = 2, z0 = i * M.CHUNK, nx = (M.BORDA * 2) / RES, nz = M.CHUNK / RES, zs = nz + 1;
+  const pos = new Float32Array((nx + 1) * zs * 3), col = new Float32Array((nx + 1) * zs * 3), uv = new Float32Array((nx + 1) * zs * 2), c = new THREE.Color();
+  for (let a = 0; a <= nx; a++) for (let b = 0; b <= nz; b++) {
+    const x = -M.BORDA + a * RES, z = z0 + b * RES, k = (a * zs + b) * 3;
+    pos[k] = x; pos[k + 1] = M.altura(x, z); pos[k + 2] = z;
+    uv[(a * zs + b) * 2] = x / 9; uv[(a * zs + b) * 2 + 1] = z / 9;
+    c.copy(TERRA).lerp(GRAMA, clamp((M.distTrilha(x, z) - M.LARGURA_TRILHA / 2 + 1) / 2.5, 0, 1));
+    // manchas grandes de grama mais clara e mais escura, como no vídeo
+    const mancha = 1 + (sin(x * 0.045 + z * 0.021) * cos(z * 0.037 - x * 0.013)) * 0.1 + (M.sorteio(x * 0.37, z * 0.21) - 0.5) * 0.06;
+    col[k] = c.r * mancha * 1.25; col[k + 1] = c.g * mancha * 1.25; col[k + 2] = c.b * mancha * 1.25;
+  }
+  const idx = [];
+  for (let a = 0; a < nx; a++) for (let b = 0; b < nz; b++) {
+    const i00 = a * zs + b, i10 = i00 + zs;
+    idx.push(i00, i00 + 1, i10, i10, i00 + 1, i10 + 1);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  const malha = new THREE.Mesh(geo, MAT.terreno);
+  malha.receiveShadow = true;
+  return malha;
+}
+
+function construir(i) {
+  const pecas = {};
+  const add = (mat, geo, m) => { geo.applyMatrix4(m); (pecas[mat] ||= []).push(geo); };
+  const plano = M.planejar(i);
+  const em = Math.PI / 2;
+  for (const c of plano.colunas) {
+    add('branco', cilindroX(M.TETO - M.Y_MIN, RAIO * 2, 32), mul(T(c.x, (M.TETO + M.Y_MIN) / 2, c.z), R(0, 0, em)));
+    // base: o ponto mais baixo do chão em volta, para não ficar voando no morro
+    let chao = M.altura(c.x, c.z);
+    for (let k = 0; k < 6; k++) chao = Math.min(chao, M.altura(c.x + 7 * cos(k * 1.047), c.z + 7 * sin(k * 1.047)));
+    add('base', caixa(RAIO * 2 + 3, 3.2, RAIO * 2 + 3), T(c.x, chao + 0.6, c.z));          // plinto
+    add('sombra', cilindroX(1.4, RAIO * 2 + 1.6, 32), mul(T(c.x, chao + 2.9, c.z), R(0, 0, em)));
+    add('branco', cilindroX(0.9, RAIO * 2 + 0.8, 32), mul(T(c.x, chao + 4.0, c.z), R(0, 0, em)));
+    // capitel: anel, gola e o bloco onde os arcos se apoiam
+    add('sombra', cilindroX(1.0, RAIO * 2 + 0.8, 32), mul(T(c.x, MOLA - 3.2, c.z), R(0, 0, em)));
+    add('sombra', cilindroX(2.2, RAIO * 2 + 2, 32), mul(T(c.x, MOLA - 1.4, c.z), R(0, 0, em)));
+    add('branco', caixa(RAIO * 2 + 3.4, 1.6, RAIO * 2 + 3.4), T(c.x, MOLA + 0.4, c.z));
+  }
+  for (const a of plano.arcos) arco(add, a);
+  teto(add, i);
+  paredes(add, i);
+  for (const c of plano.casas) casa(add, c);
+  const grupo = new THREE.Group();
+  let malhaTeto = null;
+  for (const [mat, geos] of Object.entries(pecas)) {
+    const geo = mergeGeometries(geos);
+    if (ESCALA_UV[mat]) uvMundo(geo, ESCALA_UV[mat]);
+    const malha = new THREE.Mesh(geo, MAT[mat === 'teto' ? 'branco' : mat]);
+    malha.castShadow = mat !== 'luz';
+    malha.receiveShadow = true;
+    if (mat === 'teto') malhaTeto = malha;
+    grupo.add(malha);
+    geos.forEach((g) => g.dispose());
+  }
+  grupo.add(terreno(i));
+  return { grupo, teto: malhaTeto, casas: plano.casas };
+}
+
+// ---------- folhas de grama perto de você (no Roblox: Terrain.Decoration) ----------
+// A posição de cada folha é calculada na placa de vídeo, com as mesmas contas do Mundo.lua.
+const f4 = (x) => Number(x).toFixed(4);
+const GLSL_MUNDO = `
+  float trilhaX(float z) { return 34.0 * sin(z * 0.0093 + 0.6) + 17.0 * sin(z * 0.023 + 2.1) + 3.0 * sin(z * 0.055 + 4.0); }
+  float trilhaDX(float z) { return 34.0 * 0.0093 * cos(z * 0.0093 + 0.6) + 17.0 * 0.023 * cos(z * 0.023 + 2.1) + 3.0 * 0.055 * cos(z * 0.055 + 4.0); }
+  float alturaTrilha(float z) { return 9.0 + 4.0 * sin(z * 0.012 + 1.0) + 2.5 * sin(z * 0.031 + 0.5); }
+  float alturaMorros(float x, float z) {
+    return 9.0 + 7.0 * sin(x * 0.031 + 1.3) * cos(z * 0.019 + 0.4) + 4.5 * sin(z * 0.043 + x * 0.012 + 2.2)
+      + 3.0 * cos(x * 0.067 - z * 0.029 + 0.9) + 2.0 * sin(x * 0.11 + z * 0.083);
+  }
+  float distTrilha(float x, float z) { float d = trilhaDX(z); return abs(x - trilhaX(z)) / sqrt(1.0 + d * d); }
+  float alturaChao(float x, float z, float d) {
+    float meia = ${f4(M.LARGURA_TRILHA / 2)}, ht = alturaTrilha(z) - 0.4;
+    if (d <= meia) return ht;
+    float hm = alturaMorros(x, z);
+    float t = clamp((d - meia) / ${f4(M.ACOSTAMENTO)}, 0.0, 1.0);
+    t = t * t * (3.0 - 2.0 * t);
+    return ht + (hm - ht) * t;
+  }
+  float hashG(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+`;
+const GRAMA_PASSO = 0.45, GRAMA_N = 78; // folhas a cada 0,45 stud, até ~35 studs de você
+const gramado = (() => {
+  const lado = 2 * GRAMA_N + 1, total = lado * lado * 3;
+  const celula = new Float32Array(total * 2), forma = new Float32Array(total * 2), cores = new Float32Array(total * 3);
+  let k = 0;
+  for (let a = -GRAMA_N; a <= GRAMA_N; a++) for (let b = -GRAMA_N; b <= GRAMA_N; b++) {
+    for (const [l, alto] of [[-1, 0], [1, 0], [0, 1]]) {
+      celula[k * 2] = a; celula[k * 2 + 1] = b;
+      forma[k * 2] = l; forma[k * 2 + 1] = alto;
+      const c = alto ? [1.12, 1.1, 0.95] : [0.42, 0.5, 0.36]; // pé escuro, ponta clara
+      cores.set(c, k * 3);
+      k++;
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(total * 3), 3));
+  geo.setAttribute('aCelula', new THREE.BufferAttribute(celula, 2));
+  geo.setAttribute('aForma', new THREE.BufferAttribute(forma, 2));
+  geo.setAttribute('color', new THREE.BufferAttribute(cores, 3));
+  const mat = new THREE.MeshStandardMaterial({ color: cor(98, 168, 60), vertexColors: true, roughness: 1, side: THREE.DoubleSide });
+  const uniforms = { uCentro: { value: new THREE.Vector2() }, uTempo: { value: 0 } };
+  mat.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, uniforms);
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', `#include <common>
+        uniform vec2 uCentro; uniform float uTempo;
+        attribute vec2 aCelula; attribute vec2 aForma;
+        ${GLSL_MUNDO}`)
+      .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);')
+      .replace('#include <begin_vertex>', `
+        vec2 cel = uCentro + aCelula;
+        float h1 = hashG(cel), h2 = hashG(cel + 17.0), h3 = hashG(cel + 41.0), h4 = hashG(cel + 73.0);
+        vec2 b = (cel + vec2(h1, h2)) * ${f4(GRAMA_PASSO)};
+        float d = distTrilha(b.x, b.y);
+        float alto = (0.5 + 0.85 * h3) * smoothstep(${f4(M.LARGURA_TRILHA / 2 + 0.4)}, ${f4(M.LARGURA_TRILHA / 2 + 3.0)}, d);
+        alto *= 1.0 - smoothstep(0.72, 1.0, length(aCelula) / ${f4(GRAMA_N)});
+        float ang = h4 * 6.2832;
+        vec2 largura = vec2(cos(ang), sin(ang)) * 0.075 * aForma.x;
+        float vento = sin(uTempo * 1.6 + b.x * 0.19 + b.y * 0.13) * 0.16 + sin(uTempo * 3.3 + b.x * 0.8 + b.y * 0.5) * 0.05;
+        vec3 transformed = vec3(b.x + largura.x, alturaChao(b.x, b.y, d) - 0.06, b.y + largura.y);
+        transformed.y += aForma.y * alto;
+        transformed.x += aForma.y * alto * (vento + (h1 - 0.5) * 0.45);
+        transformed.z += aForma.y * alto * (h2 - 0.5) * 0.45;
+        vColor.rgb *= 0.82 + 0.36 * h3;
+      `);
+    // a folha é iluminada como o chão, dos dois lados
+    s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal = normalize(vNormal);');
+  };
+  const malha = new THREE.Mesh(geo, mat);
+  malha.frustumCulled = false;
+  malha.receiveShadow = true;
+  cena.add(malha);
+  return { malha, uniforms };
+})();
+
+const pedacos = new Map();
+function atualizarPedacos(z) {
+  const c = floor(z / M.CHUNK);
+  for (const [i, p] of pedacos) {
+    if (i < c - 2 || i > c + 5) {
+      cena.remove(p.grupo);
+      p.grupo.traverse((o) => o.geometry && o.geometry.dispose());
+      pedacos.delete(i);
+    }
+  }
+  for (let i = Math.max(-1, c - 1); i <= c + 3; i++) {
+    if (!pedacos.has(i)) { // um por quadro, para não travar
+      const p = construir(i);
+      p.teto.visible = !vistaDeCima;
+      pedacos.set(i, p);
+      cena.add(p.grupo);
+      return;
+    }
+  }
+}
+
+// ---------- guidão em primeira pessoa (Bicicleta.lua) ----------
+function criarGuidao() {
+  const grupo = new THREE.Group();
+  grupo.matrixAutoUpdate = false;
+  const m = (c, r = 0.8, mt = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: mt });
+  const preto = m(cor(30, 30, 34), 0.4, 0.5), borracha = m(cor(22, 22, 24), 0.95), luva = m(cor(62, 62, 68), 0.9);
+  const laranja = m(cor(236, 112, 38), 0.85), punhoManga = m(cor(200, 88, 30), 0.9), azul = m(cor(36, 100, 218), 0.35, 0.4);
+  const pneu = m(cor(26, 26, 26), 1), aro = m(cor(60, 60, 64), 0.5, 0.6);
+  const parte = (geo, mat, off) => {
+    const malha = new THREE.Mesh(geo, mat);
+    malha.matrixAutoUpdate = false; malha.matrix.copy(off); grupo.add(malha); return malha;
+  };
+  // como a "Part com SpecialMesh de esfera" do Roblox: uma bola esticada no tamanho da peça
+  const bola = (sx, sy, sz) => new THREE.SphereGeometry(0.5, 20, 14).scale(sx, sy, sz);
+  // um cilindro (deitado no X, como no Roblox) que vai de um ponto a outro
+  const entre = (a, b) => {
+    const meio = a.clone().add(b).multiplyScalar(0.5);
+    return mul(new THREE.Matrix4().lookAt(meio, b, UP).setPosition(meio), R(0, Math.PI / 2, 0));
+  };
+  // medidas de uma bike de verdade (1 stud = 28 cm): guidão de 78 cm, mesa curta, garfo inclinado 65°
+  const EIXO = 0.436; // inclinação do garfo (o eixo de direção desce para a frente)
+  const ao = (d) => T(0, -0.1 - 0.906 * d, 0.26 - 0.423 * d); // ponto no eixo de direção, d studs abaixo da mesa
+  parte(cilindroX(2.8, 0.12), preto, T(0, 0, 0));                        // guidão
+  parte(caixa(0.17, 0.15, 0.34), preto, T(0, -0.05, 0.1));               // mesa
+  parte(cilindroX(0.14, 0.17), preto, mul(T(0, -0.02, 0.26), R(0, 0, Math.PI / 2))); // tampa da caixa de direção
+  parte(cilindroX(0.5, 0.22), preto, mul(ao(0.25), R(EIXO, 0, 0), R(0, 0, Math.PI / 2))); // caixa de direção
+  parte(caixa(0.78, 0.14, 0.24), azul, mul(ao(0.55), R(EIXO, 0, 0)));   // coroa do garfo
+  for (const lado of [-1, 1]) {
+    parte(cilindroX(1.0, 0.13), preto, mul(T(lado * 0.32, 0, 0), ao(1.05), R(EIXO, 0, 0), R(0, 0, Math.PI / 2)));
+    parte(cilindroX(1.0, 0.18), azul, mul(T(lado * 0.32, 0, 0), ao(1.95), R(EIXO, 0, 0), R(0, 0, Math.PI / 2)));
+    parte(cilindroX(0.5, 0.16, 16), borracha, T(lado * 1.15, 0, 0));      // manopla
+    parte(caixa(0.46, 0.04, 0.08), preto, mul(T(lado * 0.8, 0.05, -0.15), R(0, lado * 0.3, 0))); // freio
+    // mão fechada na manopla: palma por cima e os dedos dando a volta por baixo
+    parte(bola(0.4, 0.27, 0.36), luva, T(lado * 1.14, 0.08, 0.05));
+    parte(bola(0.38, 0.2, 0.2), luva, T(lado * 1.14, -0.04, -0.1));
+    // antebraço com a manga laranja (o cotovelo fica atrás da câmera)
+    const pulso = new THREE.Vector3(lado * 1.2, 0.02, 0.24), cotovelo = new THREE.Vector3(lado * 1.58, -0.6, 1.4);
+    parte(cilindroX(pulso.distanceTo(cotovelo) + 0.1, 0.4, 18), laranja, entre(pulso.clone().lerp(cotovelo, 0.06), cotovelo));
+    parte(cilindroX(0.16, 0.42, 18), punhoManga, entre(pulso.clone().lerp(cotovelo, 0.06), pulso.clone().lerp(cotovelo, 0.12)));
+  }
+  const eixoRoda = ao(2.45);
+  const roda = parte(cilindroX(0.24, 2.64, 32), pneu, eixoRoda);
+  parte(cilindroX(0.27, 2.2, 32), aro, eixoRoda);
+  const farol = new THREE.SpotLight(0xfff4e1, 0, 90, Math.PI / 6, 0.45, 0);
+  farol.position.set(0, -0.12, -0.1);
+  farol.target.position.set(0, -3, -30);
+  grupo.add(farol, farol.target);
+  cena.add(grupo);
+  return { grupo, roda, farol, eixoRoda };
+}
+const guidao = criarGuidao();
+
+// ---------- luz de cada nível (Ambiente.lua) ----------
+const LUZES = [
+  { fundo: cor(207, 227, 245), nevoa: cor(240, 240, 235), longe: 800, sol: 2.4, ceu: 1.1, corSol: cor(255, 255, 255), farol: 0 },
+  { fundo: cor(243, 185, 138), nevoa: cor(250, 205, 165), longe: 520, sol: 1.3, ceu: 0.55, corSol: cor(255, 196, 140), farol: 0.5 },
+  { fundo: cor(5, 6, 10), nevoa: cor(20, 20, 26), longe: 230, sol: 0, ceu: 0.04, corSol: cor(120, 130, 170), farol: 3 },
+];
+const misturar = (a, b, t) => { const r = {}; for (const k in a) r[k] = a[k].isColor ? a[k].clone().lerp(b[k], t) : a[k] + (b[k] - a[k]) * t; return r; };
+function luzEm(z) {
+  let atual = LUZES[0];
+  for (let k = 1; k < CFG.NIVEIS.length; k++) {
+    let t = clamp((z - (CFG.NIVEIS[k].inicio - 260)) / 520, 0, 1);
+    if (t <= 0) break;
+    t = t * t * (3 - 2 * t);
+    atual = misturar(atual, LUZES[Math.min(k, LUZES.length - 1)], t);
+  }
+  return atual;
+}
+
+// ---------- o Mascarado ----------
+function provisorio() {
+  const g = new THREE.Group(), preto = new THREE.MeshStandardMaterial({ color: 0x0e0e10 });
+  const corpo = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.5, 9.6, 12), preto); corpo.position.y = 4.8; g.add(corpo);
+  const cabeca = new THREE.Mesh(new THREE.SphereGeometry(0.7, 20, 14), new THREE.MeshStandardMaterial({ color: 0xece9e2 }));
+  cabeca.scale.set(0.85, 1.15, 0.9); cabeca.position.set(0, 10.9, 0.35); g.add(cabeca);
+  return g;
+}
+function prepararModelo(interno) {
+  const caixaM = new THREE.Box3().setFromObject(interno);
+  interno.scale.setScalar(CFG.ALTURA_MONSTRO / (caixaM.max.y - caixaM.min.y));
+  caixaM.setFromObject(interno);
+  const c = caixaM.getCenter(new THREE.Vector3());
+  interno.position.set(-c.x, -caixaM.min.y, -c.z); // raiz no chão, no meio dos pés
+  interno.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  const raiz = new THREE.Group();
+  raiz.add(interno);
+  raiz.visible = false;
+  cena.add(raiz);
+  return raiz;
+}
+
+const monstro = { obj: null, fase: 'calma', pos: new THREE.Vector3(), vistoAte: 0, semSerVisto: 0 };
+const sortear = ([a, b]) => a + Math.random() * (b - a);
+function colocar(x, z, alvoX, alvoZ) {
+  const y = M.altura(x, z);
+  monstro.pos.set(x, y, z);
+  monstro.obj.position.copy(monstro.pos);
+  monstro.obj.lookAt(alvoX, y, alvoZ); // a frente do modelo (+Z no glTF) olha para você
+}
+
+// Algo tapa a linha entre a câmera e o ponto? (morros e colunas)
+const pontoSegmento = (a, b, px, pz) => {
+  const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz;
+  const t = l2 > 0 ? clamp(((px - a.x) * dx + (pz - a.z) * dz) / l2, 0, 1) : 0;
+  return Math.hypot(a.x + dx * t - px, a.z + dz * t - pz);
+};
+function tapado(a, b) {
+  for (let k = 1; k < 12; k++) {
+    const t = k / 12;
+    if (M.altura(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t) > a.y + (b.y - a.y) * t) return true;
+  }
+  const gx0 = Math.max(-M.COLUNAS, floor(Math.min(a.x, b.x) / M.GRADE) - 1), gx1 = Math.min(M.COLUNAS, Math.ceil(Math.max(a.x, b.x) / M.GRADE) + 1);
+  const gz0 = floor(Math.min(a.z, b.z) / M.GRADE) - 1, gz1 = Math.ceil(Math.max(a.z, b.z) / M.GRADE) + 1;
+  for (let gx = gx0; gx <= gx1; gx++) for (let gz = gz0; gz <= gz1; gz++) {
+    if (M.temColuna(gx, gz) && pontoSegmento(a, b, gx * M.GRADE, gz * M.GRADE) < RAIO) return true;
+  }
+  return false;
+}
+const _frustum = new THREE.Frustum(), _proj = new THREE.Matrix4(), _p = new THREE.Vector3();
+function estouVendo() {
+  if (!monstro.obj.visible) return false;
+  camera.updateMatrixWorld();
+  _frustum.setFromProjectionMatrix(_proj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+  const alcance = CFG.ALCANCE[nivelDe(estado.z) - 1];
+  for (const f of [0.88, 0.55, 0.2]) {
+    _p.set(monstro.pos.x, monstro.pos.y + f * CFG.ALTURA_MONSTRO, monstro.pos.z);
+    if (Math.hypot(_p.x - camera.position.x, _p.z - camera.position.z) > alcance) return false;
+    if (_frustum.containsPoint(_p) && !tapado(camera.position, _p)) return true;
+  }
+  return false;
+}
+
+function atualizarMonstro(dt, agora) {
+  if (!monstro.obj || estado.pego) return;
+  const p = estado, d = Math.hypot(monstro.pos.x - p.x, monstro.pos.z - p.z);
+  if (monstro.fase === 'calma') {
+    if (p.z > monstro.gatilho) {
+      const z = p.z + CFG.DIST_APARICAO;
+      colocar(M.trilhaX(z), z, p.x, p.z);
+      monstro.obj.visible = true; monstro.fase = 'aparicao'; monstro.desde = agora;
+    }
+  } else if (monstro.fase === 'aparicao') {
+    if (d < 70 || agora - monstro.desde > 12 || p.z > monstro.pos.z - 4) {
+      monstro.obj.visible = false; monstro.fase = 'sumido'; monstro.volta = agora + sortear(CFG.ESPERA);
+    }
+  } else if (monstro.fase === 'sumido') {
+    if (agora > monstro.volta) {
+      const z = p.z - CFG.ATRAS;
+      colocar(M.trilhaX(z), z, p.x, p.z);
+      monstro.obj.visible = true; monstro.fase = 'cacada'; monstro.semSerVisto = 0;
+      monstro.proximaEmboscada = agora + sortear(CFG.EMBOSCADA);
+      if (!avisouCacada) { avisouCacada = true; aviso('Tem alguém atrás de você.\nEle só se mexe quando ninguém está olhando: segure Q para olhar para trás.', 7); }
+    }
+  } else if (monstro.fase === 'cacada') {
+    if (d < CFG.PEGAR) { susto(); return; }
+    if (agora < monstro.vistoAte) { monstro.semSerVisto = 0; return; } // você está olhando: ele congela
+    monstro.semSerVisto += dt;
+    if (d > CFG.TELEPORTE) { const z = p.z - CFG.ATRAS; colocar(M.trilhaX(z), z, p.x, p.z); return; }
+    if (agora > monstro.proximaEmboscada && d > 40) {
+      monstro.proximaEmboscada = agora + sortear(CFG.EMBOSCADA);
+      const z = p.z + 150 + Math.random() * 40;
+      colocar(M.trilhaX(z), z, p.x, p.z);
+      return;
+    }
+    const bonus = CFG.BONUS[nivelDe(p.z) - 1] * (1 + Math.min(monstro.semSerVisto / 6, 1) * 0.6);
+    const v = Math.max(CFG.VEL_MIN, estado.v + bonus), passo = Math.min(v * dt, d - 1.5);
+    colocar(monstro.pos.x + (p.x - monstro.pos.x) / d * passo, monstro.pos.z + (p.z - monstro.pos.z) / d * passo, p.x, p.z);
+  }
+}
+
+// ---------- bike e câmera (Bicicleta.lua) ----------
+const teclas = {};
+let olharMouse = false, vistaDeCima = false, avisouCacada = false, relogio = 0;
+addEventListener('keydown', (e) => {
+  teclas[e.code] = true;
+  if (e.code === 'KeyV') { vistaDeCima = !vistaDeCima; for (const p of pedacos.values()) p.teto.visible = !vistaDeCima; }
+  if (e.code === 'KeyR') recomecar(false);
+  if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
+});
+addEventListener('keyup', (e) => { teclas[e.code] = false; });
+addEventListener('blur', () => { for (const k in teclas) teclas[k] = false; olharMouse = false; });
+addEventListener('contextmenu', (e) => e.preventDefault());
+addEventListener('mousedown', (e) => { if (e.button === 2) olharMouse = true; });
+addEventListener('mouseup', (e) => { if (e.button === 2) olharMouse = false; });
+
+const estado = {};
+function recomecar(primeira) {
+  const z = M.LARGADA_Z, [dx, dz] = M.direcaoTrilha(z);
+  Object.assign(estado, {
+    x: M.trilhaX(z), z, dir: Math.atan2(dx, dz), v: 0, curva: 0, olhar: 0, folego: CFG.OLHAR_MAX, cansado: false,
+    atordoado: 0, tremor: 0, balanco: 0, inclina: 0, arfagem: 0, melhorZ: 0, pego: false, giroRoda: 0,
+  });
+  monstro.fase = 'calma';
+  monstro.gatilho = CFG.PRIMEIRA_APARICAO + Math.random() * 200;
+  monstro.vistoAte = 0;
+  if (monstro.obj) monstro.obj.visible = false;
+  cenaSusto = null;
+  cena.remove(luzSusto);
+  camera.fov = 72; camera.updateProjectionMatrix();
+  guidao.grupo.visible = true;
+  if (!primeira) legenda(['De novo na trilha...'], 1.1);
+}
+
+function bateu(x, z) {
+  const gx = Math.round(x / M.GRADE), gz = Math.round(z / M.GRADE);
+  if (abs(gx) <= M.COLUNAS && M.temColuna(gx, gz) && Math.hypot(x - gx * M.GRADE, z - gz * M.GRADE) < RAIO + 1.2) return true;
+  const i = floor(z / M.CHUNK);
+  for (let j = i - 1; j <= i + 1; j++) for (const c of M.casas(j)) {
+    const lx = (x - c.x) * cos(c.giro) - (z - c.z) * sin(c.giro), lz = (x - c.x) * sin(c.giro) + (z - c.z) * cos(c.giro);
+    if (abs(lx) < 9.2 && abs(lz) < 7.2) return true;
+  }
+  return false;
+}
+
+function atualizarBike(dt) {
+  const e = estado;
+  let acelerar = (teclas.KeyW || teclas.ArrowUp ? 1 : 0) - (teclas.KeyS || teclas.ArrowDown ? 1 : 0);
+  let virar = (teclas.KeyD || teclas.ArrowRight ? 1 : 0) - (teclas.KeyA || teclas.ArrowLeft ? 1 : 0);
+  e.atordoado = Math.max(0, e.atordoado - dt);
+  if (e.atordoado > 0 || !ativo) acelerar = 0;
+  if (!ativo) virar = 0;
+  let frente = [sin(e.dir), cos(e.dir)];
+  const naTrilha = M.distTrilha(e.x, e.z) < M.LARGURA_TRILHA / 2 + 1.5;
+  const ladeira = (M.altura(e.x + frente[0] * 4, e.z + frente[1] * 4) - M.altura(e.x - frente[0] * 4, e.z - frente[1] * 4)) / 8;
+  const maxima = clamp((naTrilha ? CFG.VEL_TRILHA : CFG.VEL_GRAMA) - ladeira * CFG.LADEIRA, 14, 62);
+  let v = e.v;
+  if (acelerar > 0.1 && v < maxima) v = Math.min(maxima, v + CFG.ACEL * acelerar * dt);
+  else if (acelerar < -0.1) v = Math.max(0, v + CFG.FREIO * acelerar * dt);
+  else v = Math.max(0, v - CFG.PERDA * dt);
+  if (ladeira < -0.04) v += -ladeira * 26 * dt;
+  if (v > maxima) v = Math.max(maxima, v - 22 * dt);
+  e.v = v;
+  const fracao = clamp(v / CFG.VEL_TRILHA, 0, 1);
+  const taxa = v <= 0.5 ? 1.2 : CFG.CURVA_DEVAGAR + (CFG.CURVA_RAPIDO - CFG.CURVA_DEVAGAR) * fracao;
+  e.curva += (virar - e.curva) * Math.min(1, dt * 8);
+  e.dir -= e.curva * taxa * dt;
+  frente = [sin(e.dir), cos(e.dir)];
+  const nx = e.x + frente[0] * v * dt, nz = e.z + frente[1] * v * dt;
+  if (bateu(nx, nz)) {
+    if (v > 24) { e.atordoado = 0.9; e.tremor = 1; clarao(0.2); }
+    e.v = 0;
+  } else {
+    e.x = clamp(nx, -M.BORDA + 2, M.BORDA - 2);
+    e.z = Math.max(nz, -M.CHUNK + 3);
+  }
+
+  // olhar para trás (cansa)
+  const pode = (teclas.KeyQ || olharMouse) && ativo && !e.cansado;
+  if (pode) { e.folego -= dt; if (e.folego <= 0) { e.folego = 0; e.cansado = true; } }
+  else {
+    e.folego = Math.min(CFG.OLHAR_MAX, e.folego + CFG.OLHAR_RECARGA * dt);
+    if (e.cansado && e.folego >= CFG.OLHAR_MAX * 0.35) e.cansado = false;
+  }
+  e.olhar += ((pode ? 1 : 0) - e.olhar) * Math.min(1, dt * 9);
+
+  // câmera
+  e.balanco += dt * v * 0.3;
+  const sobe = sin(e.balanco * 2) * 0.05 * fracao, t = e.olhar;
+  const chao = M.altura(e.x, e.z);
+  const fv = new THREE.Vector3(frente[0], 0, frente[1]), direita = new THREE.Vector3(-frente[1], 0, frente[0]);
+  const olhoBike = new THREE.Vector3(e.x, chao + 5.1 + sobe, e.z);
+  const olho = olhoBike.clone().addScaledVector(direita, -0.6 * t);
+  e.inclina += (-e.curva * 0.09 * fracao - e.inclina) * Math.min(1, dt * 6);
+  e.arfagem += (Math.atan(ladeira) * 0.55 - e.arfagem) * Math.min(1, dt * 5);
+  const guinada = e.dir + t * Math.PI, olhar = new THREE.Vector3(sin(guinada), 0, cos(guinada));
+  let cf = new THREE.Matrix4().lookAt(olho, olho.clone().add(olhar), UP).setPosition(olho);
+  cf = mul(cf, R((e.arfagem - 0.1) * (1 - t) - 0.06 * t, 0, 0), R(0, 0, e.inclina * (1 - t)));
+  e.tremor = Math.max(0, e.tremor - dt * 2.5);
+  if (e.tremor > 0) { const k = e.tremor; cf = mul(cf, R((Math.random() - 0.5) * 0.06 * k, (Math.random() - 0.5) * 0.06 * k, (Math.random() - 0.5) * 0.04 * k)); }
+  // trepidação da terra da trilha (bem pouca, como a câmera presa na bike do vídeo)
+  if (naTrilha && v > 6) {
+    const k = 0.0035 * fracao;
+    cf = mul(cf, R(sin(relogio * 37) * k + sin(relogio * 61) * k * 0.6, sin(relogio * 29) * k * 0.5, 0));
+  }
+  if (vistaDeCima) {
+    camera.position.set(e.x, 430, e.z + 70);
+    camera.up.set(0, 0, 1);
+    camera.lookAt(e.x, 0, e.z + 70);
+    camera.up.set(0, 1, 0);
+  } else {
+    cf.decompose(camera.position, camera.quaternion, new THREE.Vector3());
+  }
+  camera.fov += ((80 + 12 * fracao) - camera.fov) * Math.min(1, dt * 4);
+  camera.updateProjectionMatrix();
+
+  // guidão preso na bike
+  const base = mul(new THREE.Matrix4().lookAt(olhoBike, olhoBike.clone().add(fv), UP).setPosition(olhoBike),
+    R(e.arfagem, 0, 0), R(0, 0, e.inclina * 1.6), T(0, -1.0 + sobe * 0.5, -1.25), R(0, -e.curva * 0.12, 0));
+  guidao.grupo.matrix.copy(base);
+  guidao.grupo.matrixWorldNeedsUpdate = true;
+  e.giroRoda -= v * dt / 1.32;
+  guidao.roda.matrix.copy(mul(guidao.eixoRoda, R(e.giroRoda, 0, 0)));
+  if (!e.pego && e.z > e.melhorZ) e.melhorZ = e.z;
+}
+
+// ---------- telas ----------
+const $ = (id) => document.getElementById(id);
+let idAviso = 0;
+function aviso(texto, segundos) {
+  const id = ++idAviso; $('aviso').textContent = texto; $('aviso').style.opacity = 1;
+  setTimeout(() => { if (id === idAviso) $('aviso').style.opacity = 0; }, segundos * 1000);
+}
+function clarao(forca) {
+  const c = $('clarao'); c.style.transition = 'none'; c.style.opacity = forca;
+  requestAnimationFrame(() => { c.style.transition = 'opacity .5s'; c.style.opacity = 0; });
+}
+let ativo = false;
+const espera = (s) => new Promise((r) => setTimeout(r, s * 1000));
+async function legenda(linhas, segundos, pequeno = '') {
+  ativo = false;
+  const preto = $('preto');
+  preto.style.transition = 'none'; preto.style.opacity = 1;
+  $('l1').textContent = ''; $('l2').textContent = ''; $('l3').textContent = '';
+  await espera(0.3);
+  for (let k = 0; k < linhas.length; k++) {
+    const el = $(k === 0 ? 'l1' : 'l2');
+    el.style.opacity = 0; el.textContent = linhas[k];
+    await espera(0.05); el.style.opacity = 1;
+    await espera(segundos);
+  }
+  $('l3').textContent = pequeno;
+  preto.style.transition = 'opacity 1.2s'; preto.style.opacity = 0;
+  ativo = true;
+}
+
+// O susto: queda na grama e a cara dele em cima de você
+const luzSusto = new THREE.PointLight(0xd7e1ff, 1.6, 10, 0);
+const _raio = new THREE.Raycaster();
+function susto() {
+  estado.pego = true; ativo = false;
+  monstro.fase = 'pegou';
+  guidao.grupo.visible = false;
+  const inicio = camera.matrix.clone();
+  const p0 = new THREE.Vector3().setFromMatrixPosition(inicio);
+  const giro = new THREE.Matrix4().extractRotation(inicio);
+  const fim = mul(T(p0.x, M.altura(p0.x, p0.z) + 0.75, p0.z), giro, R(0.95, 0, 1.35));
+  const alturaRosto = CFG.ALTURA_MONSTRO * CFG.ALTURA_ROSTO, DIST = 3.4;
+  let recuo = 0, t = 0, mostrado = false;
+  const fov0 = camera.fov, q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(), pa = new THREE.Vector3(), pb = new THREE.Vector3(), s = new THREE.Vector3();
+  inicio.decompose(pa, q0, s); fim.decompose(pb, q1, s);
+  const rosto = (dist) => {
+    // como no Susto.lua; o "* R(0, π, 0)" no fim é porque a frente do glTF é +Z (no Roblox é -Z)
+    const raiz = mul(fim, T(0, 0, -dist), R(0, Math.PI, 0), R(0, 0, 2.6), T(0, -alturaRosto, recuo), R(0, Math.PI, 0));
+    raiz.decompose(monstro.obj.position, monstro.obj.quaternion, s);
+    monstro.obj.updateMatrixWorld(true);
+  };
+  clarao(0.3);
+  cenaSusto = (dt) => {
+    t += dt;
+    if (t < 0.55) {
+      const e = (t / 0.55) ** 2;
+      camera.position.lerpVectors(pa, pb, e); camera.quaternion.slerpQuaternions(q0, q1, e);
+    } else {
+      const tr = 0.012 + Math.max(0, 1 - (t - 0.55) * 2) * 0.03;
+      mul(fim, R((Math.random() - 0.5) * tr, (Math.random() - 0.5) * tr, 0)).decompose(camera.position, camera.quaternion, s);
+    }
+    if (!mostrado && t >= 0.95) {
+      mostrado = true;
+      monstro.obj.visible = true;
+      rosto(DIST);
+      // o rosto pode estar mais à frente que o corpo: mede onde a superfície ficou
+      const de = new THREE.Vector3().setFromMatrixPosition(fim), dir = new THREE.Vector3(0, 0, -1).transformDirection(fim);
+      _raio.set(de, dir); _raio.far = 12;
+      const acerto = _raio.intersectObject(monstro.obj, true)[0];
+      if (acerto) recuo = clamp(DIST - 0.6 - acerto.distance, -1.5, 4);
+      luzSusto.position.copy(new THREE.Vector3(0, 0.8, 0.4).applyMatrix4(fim));
+      cena.add(luzSusto);
+      clarao(0.85);
+    }
+    if (mostrado) {
+      const k = clamp((t - 0.95) / 1.3, 0, 1);
+      rosto(DIST - 1.1 * k + (Math.random() - 0.5) * 0.05);
+      camera.fov = fov0 + (46 - fov0) * Math.min(1, (t - 0.95) / 0.25);
+      camera.updateProjectionMatrix();
+    }
+    if (t >= 2.3) {
+      cenaSusto = null;
+      const metros = floor(Math.max(0, estado.melhorZ) * CFG.STUD_M);
+      recorde = Math.max(recorde, metros);
+      const preto = $('preto'); preto.style.transition = 'none'; preto.style.opacity = 1;
+      $('l1').innerHTML = '<span class="grande">VOCÊ NÃO ESTAVA SOZINHO</span>';
+      $('l2').textContent = `Você pedalou ${metros} m  •  recorde: ${recorde} m`;
+      $('l3').textContent = 'aperte R para voltar à trilha';
+    }
+  };
+}
+let cenaSusto = null, recorde = 0;
+
+// ---------- laço principal ----------
+let nivelAtual = 1, relogioVisao = 0, ultimo = performance.now();
+function quadro(agoraMs) {
+  requestAnimationFrame(quadro);
+  const dt = Math.min(0.1, (agoraMs - ultimo) / 1000);
+  ultimo = agoraMs;
+  relogio += dt;
+  if (cenaSusto) cenaSusto(dt);
+  else if (!estado.pego) atualizarBike(dt);
+  atualizarPedacos(estado.z);
+
+  if (!estado.pego) {
+    relogioVisao += dt;
+    if (relogioVisao >= 0.12) { relogioVisao = 0; if (monstro.fase === 'cacada' && estouVendo()) monstro.vistoAte = relogio + 0.45; }
+    atualizarMonstro(dt, relogio);
+  }
+
+  // luz do nível
+  const L = luzEm(estado.z);
+  cena.background.copy(L.fundo); cena.fog.color.copy(L.nevoa); cena.fog.far = L.longe;
+  sol.intensity = L.sol; sol.color.copy(L.corSol); ceu.intensity = L.ceu; guidao.farol.intensity = L.farol;
+  sol.position.copy(camera.position).addScaledVector(DIR_SOL, 450); sol.target.position.copy(camera.position);
+
+  // tela
+  const n = nivelDe(estado.z);
+  if (n !== nivelAtual) { if (n > nivelAtual) aviso(CFG.NIVEIS[n - 1].nome, 3.5); nivelAtual = n; }
+  $('distancia').textContent = floor(Math.max(0, estado.melhorZ) * CFG.STUD_M) + ' m';
+  $('nivel').textContent = CFG.NIVEIS[n - 1].nome;
+  $('velocidade').textContent = Math.round(estado.v * CFG.STUD_M * 3.6) + ' km/h';
+  const f = estado.folego / CFG.OLHAR_MAX;
+  $('folego').style.display = (estado.olhar > 0.5 || f < 0.995) ? 'block' : 'none';
+  $('folego').firstChild.style.width = (f * 100) + '%';
+  $('folego').firstChild.style.background = estado.cansado ? '#e1483c' : '#fff';
+  let perigo = 0;
+  if (monstro.fase === 'cacada') perigo = clamp(1 - (Math.hypot(monstro.pos.x - estado.x, monstro.pos.z - estado.z) - 12) / 150, 0, 1);
+  $('vinheta').style.opacity = Math.min(0.97, 0.35 + 0.6 * perigo + (estado.olhar > 0.5 ? 0.12 : 0));
+  gramado.uniforms.uCentro.value.set(floor(estado.x / GRAMA_PASSO), floor(estado.z / GRAMA_PASSO));
+  gramado.uniforms.uTempo.value = relogio;
+  composer.render();
+}
+
+recomecar(true);
+for (let k = 0; k < 5; k++) atualizarPedacos(estado.z);
+const iniciar = (raiz) => {
+  monstro.obj = raiz;
+  requestAnimationFrame(quadro);
+  legenda(['POV: você foi pedalar...', '...e entrou nos Backrooms.'], 1.8);
+};
+new GLTFLoader().load(MODELO, (gltf) => iniciar(prepararModelo(gltf.scene)), undefined, () => iniciar(prepararModelo(provisorio())));
+</script>
+</body>
+</html>

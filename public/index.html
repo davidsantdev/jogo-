@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Forja3D: texto e imagem para 3D, pronto para o Roblox</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 28 10v12L16 29 4 22V10z' fill='%23ff8a3d'/%3E%3Cpath d='M16 3v26M4 10l12 7 12-7' stroke='%230f1115' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+  <script type="importmap">
+    { "imports": { "three": "/vendor/three.module.js", "three/addons/": "/vendor/addons/" } }
+  </script>
+</head>
+<body>
+  <header class="topo">
+    <div class="marca">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M16 3 28 10v12L16 29 4 22V10z" fill="var(--brasa)"/><path d="M16 3v26M4 10l12 7 12-7" stroke="var(--fundo)" stroke-width="2" fill="none"/></svg>
+      <div>
+        <h1>Forja3D</h1>
+        <p>Texto ou imagem para 3D, grátis e pronto para o Roblox</p>
+      </div>
+    </div>
+    <div class="topo-acoes">
+      <button id="btn-cota" class="selo" title="Status da conta do Hugging Face">…</button>
+      <button id="btn-biblioteca" class="btn fantasma">Biblioteca <span id="qtd-biblioteca" class="contador">0</span></button>
+      <button id="btn-ajuda" class="btn fantasma">Como importar no Roblox</button>
+      <button id="btn-config" class="btn fantasma" aria-label="Configurações">⚙ Configurações</button>
+    </div>
+  </header>
+
+  <main class="palco">
+    <!-- ===== Coluna: criar ===== -->
+    <section class="painel criar" aria-labelledby="t-criar">
+      <h2 id="t-criar" class="painel-titulo">Criar</h2>
+
+      <div class="abas" role="tablist">
+        <button role="tab" class="aba ativa" data-aba="texto" aria-selected="true">Texto</button>
+        <button role="tab" class="aba" data-aba="imagem" aria-selected="false">Imagem</button>
+        <button role="tab" class="aba" data-aba="glb" aria-selected="false">Já tenho um .glb</button>
+      </div>
+
+      <!-- Texto -->
+      <div class="aba-conteudo" data-conteudo="texto">
+        <label class="rotulo" for="descricao">O que você quer criar?</label>
+        <textarea id="descricao" rows="3" placeholder="Ex.: uma espada de cristal azul com cabo dourado"></textarea>
+        <div class="rotulo">Estilo</div>
+        <div class="chips" id="estilos">
+          <button class="chip ativo" data-estilo="cartoon">Cartoon</button>
+          <button class="chip" data-estilo="lowpoly">Low poly</button>
+          <button class="chip" data-estilo="voxel">Voxel</button>
+          <button class="chip" data-estilo="realista">Realista</button>
+          <button class="chip" data-estilo="nenhum">Sem estilo</button>
+        </div>
+        <label class="check"><input type="checkbox" id="traduzir" checked> Traduzir para inglês antes (dá resultados melhores)</label>
+        <button id="btn-imagem" class="btn secundario largo">1 · Gerar imagem de referência</button>
+        <p class="dica">Primeiro sai uma imagem. Se gostar, ela vira 3D no passo 2. Se não, gere outra, que é rápido.</p>
+      </div>
+
+      <!-- Imagem -->
+      <div class="aba-conteudo" data-conteudo="imagem" hidden>
+        <label class="soltar" id="soltar-imagem">
+          <input type="file" id="arquivo-imagem" accept="image/png,image/jpeg,image/webp" hidden>
+          <span class="soltar-icone" aria-hidden="true">⬆</span>
+          <strong>Arraste uma imagem aqui</strong>
+          <span>ou clique para escolher (PNG, JPG ou WEBP)</span>
+        </label>
+        <p class="dica">Funciona melhor com <b>um objeto só</b>, inteiro na foto, com fundo liso e visto de frente ou na diagonal.</p>
+      </div>
+
+      <!-- GLB -->
+      <div class="aba-conteudo" data-conteudo="glb" hidden>
+        <label class="soltar" id="soltar-glb">
+          <input type="file" id="arquivo-glb" accept=".glb,model/gltf-binary" hidden>
+          <span class="soltar-icone" aria-hidden="true">⬡</span>
+          <strong>Arraste um arquivo .glb</strong>
+          <span>de qualquer lugar (Blender, Tripo, Meshy…) para deixar no padrão do Roblox</span>
+        </label>
+      </div>
+
+      <figure id="previa" class="previa" hidden>
+        <img id="previa-img" alt="Imagem de referência">
+        <figcaption>
+          <span id="previa-fonte"></span>
+          <button id="btn-outra" class="link">Gerar outra</button>
+        </figcaption>
+      </figure>
+      <p id="aviso-imagem" class="aviso" hidden></p>
+
+      <div id="bloco-3d" class="bloco-3d">
+        <label class="rotulo" for="nome">Nome do modelo</label>
+        <input id="nome" type="text" maxlength="60" placeholder="Ex.: Espada de cristal">
+        <div class="rotulo">Motor de IA <button id="btn-sobre-motor" class="link pequeno" type="button">o que é isso?</button></div>
+        <div id="motores" class="motores" role="radiogroup"></div>
+        <button id="btn-3d" class="btn primario largo" disabled>2 · Criar modelo 3D</button>
+      </div>
+
+      <div id="progresso" class="progresso" hidden>
+        <div class="progresso-topo"><span id="prog-estado">Conectando…</span><span id="prog-tempo">0s</span></div>
+        <div class="barra"><div id="prog-barra"></div></div>
+        <p id="prog-detalhe" class="dica"></p>
+      </div>
+      <p id="erro" class="erro" role="alert" hidden></p>
+    </section>
+
+    <!-- ===== Visualizador ===== -->
+    <section class="visor" aria-label="Visualizador 3D">
+      <div id="cena" class="cena"></div>
+      <div id="visor-vazio" class="visor-vazio">
+        <div class="cubo" aria-hidden="true"></div>
+        <p><b>Seu modelo aparece aqui.</b><br>Arraste para girar, use a rodinha para dar zoom e o botão direito para mover.</p>
+      </div>
+      <div class="visor-barra">
+        <div class="alternar" role="group" aria-label="Versão">
+          <button id="ver-roblox" class="ativo">Versão Roblox</button>
+          <button id="ver-original">Original</button>
+        </div>
+        <div class="visor-botoes">
+          <button id="btn-arame" class="icone" title="Mostrar triângulos (aramado)">▦</button>
+          <button id="btn-girar" class="icone" title="Girar sozinho">⟳</button>
+          <button id="btn-centralizar" class="icone" title="Centralizar câmera">⌖</button>
+        </div>
+      </div>
+      <div id="visor-info" class="visor-info" hidden></div>
+    </section>
+
+    <!-- ===== Exportar ===== -->
+    <section class="painel exportar" aria-labelledby="t-exportar">
+      <h2 id="t-exportar" class="painel-titulo">Exportar para Roblox</h2>
+      <div id="exportar-vazio" class="dica">Crie ou abra um modelo para ajustar e baixar.</div>
+      <div id="exportar-conteudo" hidden>
+        <h3 id="exp-nome" class="exp-nome"></h3>
+        <p id="exp-motor" class="dica"></p>
+
+        <div class="rotulo">Triângulos (limite do Roblox: 20.000 por malha)</div>
+        <div class="chips" id="presets">
+          <button class="chip" data-tris="3000">Leve · 3k</button>
+          <button class="chip ativo" data-tris="10000">Médio · 10k</button>
+          <button class="chip" data-tris="20000">Máximo · 20k</button>
+        </div>
+        <div class="faixa">
+          <input id="tris" type="range" min="1000" max="20000" step="500" value="10000" aria-label="Máximo de triângulos">
+          <output id="tris-valor">10.000</output>
+        </div>
+
+        <div class="duas">
+          <div>
+            <label class="rotulo" for="altura">Altura (studs)</label>
+            <input id="altura" type="number" min="0.2" max="2048" step="0.5" value="5">
+          </div>
+          <div>
+            <label class="rotulo" for="textura">Textura</label>
+            <select id="textura">
+              <option value="1024">1024 px</option>
+              <option value="512">512 px</option>
+              <option value="256">256 px</option>
+            </select>
+          </div>
+        </div>
+        <p class="dica">Referência: um personagem do Roblox tem uns 5 studs de altura e uma porta, uns 7.</p>
+        <label class="rotulo" for="girar">Girar (deixe a frente do modelo na seta laranja)</label>
+        <select id="girar">
+          <option value="0">0° (como veio)</option>
+          <option value="90">90°</option>
+          <option value="180">180°</option>
+          <option value="270">270°</option>
+        </select>
+        <button id="btn-otimizar" class="btn secundario largo">Aplicar ajustes</button>
+
+        <dl id="exp-stats" class="stats"></dl>
+        <p id="exp-aviso" class="aviso" hidden></p>
+
+        <a id="btn-baixar" class="btn primario largo" href="#" download>⬇ Baixar .glb para Roblox</a>
+        <a id="btn-baixar-original" class="link centro" href="#" download>baixar o original (sem otimizar)</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Biblioteca ===== -->
+  <dialog id="dlg-biblioteca" class="dialogo largo">
+    <div class="dialogo-topo"><h2>Biblioteca</h2><button class="fechar" data-fechar aria-label="Fechar">✕</button></div>
+    <p class="dica">Tudo fica salvo neste computador, na pasta <code>biblioteca</code> do Forja3D.</p>
+    <div id="lista-biblioteca" class="grade"></div>
+  </dialog>
+
+  <!-- ===== Configurações ===== -->
+  <dialog id="dlg-config" class="dialogo">
+    <div class="dialogo-topo"><h2>Configurações</h2><button class="fechar" data-fechar aria-label="Fechar">✕</button></div>
+
+    <h3>Conta grátis do Hugging Face</h3>
+    <p>Os motores rodam nas GPUs gratuitas do Hugging Face. <b>Sem conta</b> são 2 min de GPU por dia; <b>com conta grátis</b>, 5 min por dia (dá umas 2 ou 3 criações). A cota zera 24 h depois do primeiro uso.</p>
+    <ol class="passos">
+      <li>Crie uma conta em <a href="https://huggingface.co/join" target="_blank" rel="noopener">huggingface.co/join</a> (grátis).</li>
+      <li>Abra <a href="https://huggingface.co/settings/tokens/new?tokenType=read" target="_blank" rel="noopener">Settings → Access Tokens</a>, escolha o tipo <b>Read</b> e clique em <b>Create token</b>.</li>
+      <li>Copie o token (começa com <code>hf_</code>) e cole aqui:</li>
+    </ol>
+    <div class="linha">
+      <input id="cfg-token" type="password" placeholder="hf_..." autocomplete="off" spellcheck="false">
+      <button id="btn-salvar-token" class="btn secundario">Salvar</button>
+    </div>
+    <p id="cfg-token-status" class="dica"></p>
+
+    <h3>Meu servidor (Google Colab ou PC com GPU)</h3>
+    <p>Para não depender da cota diária, rode o Hunyuan3D-2 num notebook do <b>Google Colab</b> (GPU T4 grátis por algumas horas por dia).</p>
+    <ol class="passos">
+      <li><a href="/colab.ipynb">Baixe o notebook do Forja3D</a> e abra em <a href="https://colab.research.google.com/" target="_blank" rel="noopener">colab.research.google.com</a> (Arquivo → Fazer upload de notebook).</li>
+      <li>Menu <b>Ambiente de execução → Alterar tipo</b> → <b>GPU T4</b>. Depois, <b>Executar tudo</b>.</li>
+      <li>No fim, o notebook mostra um link <code>https://….trycloudflare.com</code>. Cole aqui e escolha o motor “Meu servidor”.</li>
+    </ol>
+    <div class="linha">
+      <input id="cfg-servidor" type="url" placeholder="https://exemplo.trycloudflare.com" spellcheck="false">
+      <button id="btn-salvar-servidor" class="btn secundario">Salvar</button>
+    </div>
+    <p id="cfg-servidor-status" class="dica"></p>
+  </dialog>
+
+  <!-- ===== Ajuda Roblox ===== -->
+  <dialog id="dlg-ajuda" class="dialogo">
+    <div class="dialogo-topo"><h2>Como colocar no Roblox Studio</h2><button class="fechar" data-fechar aria-label="Fechar">✕</button></div>
+    <ol class="passos grandes">
+      <li>Aqui no Forja3D, clique em <b>⬇ Baixar .glb para Roblox</b>.</li>
+      <li>No Roblox Studio, abra seu jogo e vá em <b>Arquivo → Importar 3D</b> (ou aba <b>Início → Importar 3D</b>).</li>
+      <li>Escolha o arquivo <code>.glb</code>. Na janela de importação, deixe <b>Unidade de Escala</b> como <b>Studs</b> (é o padrão). O Forja3D já salva o modelo nessa unidade.</li>
+      <li>Clique em <b>Importar</b>. O modelo vai para a <b>Caixa de Ferramentas → Meus Modelos</b> e também para a cena.</li>
+      <li>Para usar como objeto de jogo, selecione o MeshPart e ajuste <b>Anchored</b> (fixo) e <b>CanCollide</b> (colisão) nas Propriedades. Em <b>CollisionFidelity</b>, “Box” é o mais leve e “PreciseConvexDecomposition” o mais preciso.</li>
+    </ol>
+    <p class="dica">Limites do Roblox: até 20.000 triângulos por malha e texturas de até 1024 px. Modelos mais leves (3k–10k) deixam o jogo mais rápido no celular.</p>
+  </dialog>
+
+  <!-- ===== Sobre motores ===== -->
+  <dialog id="dlg-motores" class="dialogo">
+    <div class="dialogo-topo"><h2>Motores de IA</h2><button class="fechar" data-fechar aria-label="Fechar">✕</button></div>
+    <p>São modelos de IA abertos (de Tencent, Microsoft e VAST), parecidos com o que o Tripo usa. Eles rodam de graça nas GPUs do Hugging Face.</p>
+    <p>O número em cada motor é quanto tempo de GPU ele <b>reserva</b> por criação. A reserva precisa caber na sua cota do dia (5 min com conta grátis), mas você só gasta o que for usado de fato.</p>
+    <p><b>“Só a forma”</b> gera o modelo sem textura. É mais barato e fica ótimo se você for colorir no Roblox com materiais.</p>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

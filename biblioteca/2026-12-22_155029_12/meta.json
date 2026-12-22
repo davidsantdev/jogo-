@@ -1,0 +1,12 @@
+{
+  "id": "2026-12-22_155029_12",
+  "nome": "12",
+  "criadoEm": "2026-12-22T18:50:29.593Z",
+  "motor": "hunyuan2",
+  "motorNome": "Hunyuan3D-2 · com textura",
+  "descricao": null,
+  "prompt": null,
+  "estado": "erro",
+  "imagem": "entrada.png",
+  "erro": "Sem token, o Hugging Face só libera 2 minutos de GPU por dia, e eles já acabaram. Coloque seu token gratuito em ⚙ Configurações (passa para 5 min/dia) ou use o motor \"Meu servidor\" com o Colab."
+}

@@ -1,0 +1,3163 @@
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
+	<External>null</External>
+	<External>nil</External>
+	<Item class="Workspace" referent="RBX11DDC9F2CA4641FF8FAEE5C727366BB4">
+		<Properties>
+			<string name="Name">Workspace</string>
+			<bool name="StreamingEnabled">false</bool>
+		</Properties>
+		<Item class="Terrain" referent="RBX2A7FB4D7EE80B390A8AC9BC13D583968">
+			<Properties>
+				<string name="Name">Terrain</string>
+				<bool name="Decoration">true</bool>
+			</Properties>
+		</Item>
+		<Item class="SpawnLocation" referent="RBXD06A827FE7C83217D1D6092EA689A642">
+			<Properties>
+				<string name="Name">Largada</string>
+				<bool name="Anchored">true</bool>
+				<CoordinateFrame name="CFrame"><X>31.197771</X><Y>13.357978</Y><Z>8</Z><R00>-0.998586</R00><R01>0</R01><R02>0.053153</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0.053153</R20><R21>0</R21><R22>-0.998586</R22></CoordinateFrame>
+				<Vector3 name="size"><X>8</X><Y>1</Y><Z>8</Z></Vector3>
+				<float name="Transparency">1</float>
+				<bool name="Neutral">true</bool>
+				<int name="Duration">0</int>
+				<bool name="CanCollide">true</bool>
+				<bool name="AllowTeamChangeOnTouch">false</bool>
+			</Properties>
+		</Item>
+	</Item>
+	<Item class="Lighting" referent="RBX35506C5F687852550A35138701636F81">
+		<Properties>
+			<string name="Name">Lighting</string>
+			<token name="Technology">4</token>
+			<string name="TimeOfDay">14:30:00</string>
+			<float name="Brightness">2.6</float>
+			<bool name="GlobalShadows">true</bool>
+			<Color3 name="Ambient"><R>0.470588</R><G>0.470588</G><B>0.462745</B></Color3>
+			<Color3 name="OutdoorAmbient"><R>0.588235</R><G>0.588235</G><B>0.580392</B></Color3>
+			<float name="EnvironmentDiffuseScale">1</float>
+			<float name="EnvironmentSpecularScale">0.6</float>
+		</Properties>
+		<Item class="Atmosphere" referent="RBXFEC800116C12C6623189140402192AF0">
+			<Properties>
+				<string name="Name">Atmosphere</string>
+				<float name="Density">0.32</float>
+				<float name="Offset">0.1</float>
+				<float name="Glare">0.15</float>
+				<float name="Haze">1.6</float>
+				<Color3 name="Color"><R>0.941176</R><G>0.941176</G><B>0.921569</B></Color3>
+				<Color3 name="Decay"><R>0.862745</R><G>0.882353</G><B>0.901961</B></Color3>
+			</Properties>
+		</Item>
+		<Item class="BloomEffect" referent="RBX38C98342E0133DDAA8C3401A3D4D17EF">
+			<Properties>
+				<string name="Name">Bloom</string>
+				<float name="Intensity">0.5</float>
+				<float name="Size">28</float>
+				<float name="Threshold">1.3</float>
+			</Properties>
+		</Item>
+		<Item class="SunRaysEffect" referent="RBX1BFCCAE2EB66F0A852F1F65320233C01">
+			<Properties>
+				<string name="Name">SunRays</string>
+				<float name="Intensity">0.05</float>
+				<float name="Spread">0.7</float>
+			</Properties>
+		</Item>
+		<Item class="ColorCorrectionEffect" referent="RBXDF5BD005F11DDF8AE57F8D1C68595F5B">
+			<Properties>
+				<string name="Name">ColorCorrection</string>
+				<float name="Saturation">0.05</float>
+				<float name="Contrast">0.04</float>
+			</Properties>
+		</Item>
+	</Item>
+	<Item class="ReplicatedStorage" referent="RBX8FA1097AF78E1D6689E0592481E95C7D">
+		<Properties>
+			<string name="Name">ReplicatedStorage</string>
+		</Properties>
+		<Item class="ModuleScript" referent="RBX22D2FBE3D9FD1A37B3437B8F3D0A8ECA">
+			<Properties>
+				<string name="Name">Config</string>
+				<ProtectedString name="Source"><![CDATA[--[[
+	CONFIG — ajuste o jogo aqui, sem mexer no resto do código.
+
+	Distâncias em studs (1 stud é mais ou menos 0,28 m).
+	Velocidades em studs por segundo.
+]]
+
+local Config = {}
+
+-- Bicicleta -------------------------------------------------------------------
+Config.VELOCIDADE_TRILHA = 46      -- máxima na terra da trilha
+Config.VELOCIDADE_GRAMA = 30       -- máxima fora da trilha (a grama segura)
+Config.ACELERACAO = 15             -- quanto ganha por segundo pedalando
+Config.FREIO = 45                  -- quanto perde por segundo freando
+Config.PERDA_SEM_PEDALAR = 4       -- quanto perde por segundo sem pedalar
+Config.CURVA_DEVAGAR = 2.4         -- quanto vira (radianos por segundo) devagar
+Config.CURVA_RAPIDO = 1.25         -- quanto vira (radianos por segundo) rápido
+Config.EFEITO_LADEIRA = 22         -- subida segura, descida empurra
+Config.PULO = 8                    -- altura do pulo (studs)
+
+-- Olhar para trás -------------------------------------------------------------
+Config.OLHAR_MAXIMO = 2.6          -- segundos seguidos olhando para trás
+Config.OLHAR_RECARGA = 0.6         -- segundos de fôlego recuperados por segundo
+
+-- O Mascarado -----------------------------------------------------------------
+Config.ALTURA_MONSTRO = 11.5       -- altura em studs (o seu modelo é redimensionado para isso)
+Config.GIRO_MONSTRO = 0            -- se o seu modelo ficar de costas ou de lado: 90, 180 ou 270
+-- Onde fica o rosto, em proporção da altura (medido no seu modelo pelo limpar_textura.mjs).
+-- Usado no susto final, para a máscara parar bem na frente da câmera.
+Config.ALTURA_ROSTO = 0.833        -- 0 = pés, 1 = topo do cabelo
+Config.LADO_ROSTO = 0.031          -- a máscara do seu modelo fica um pouco para a direita dele
+
+-- Visual do seu modelo. O Mascarado.glb da pasta modelos já vem com a textura limpa
+-- (corpo preto e máscara marfim, feita pelo ferramentas/limpar_textura.mjs).
+-- false = o jogo ignora a textura e pinta o corpo inteiro de COR_DO_CORPO.
+Config.TEXTURA_DO_MODELO = true
+Config.COR_DO_CORPO = Color3.fromRGB(16, 16, 18)
+
+Config.PRIMEIRA_APARICAO = 1500    -- distância da largada até ele aparecer na trilha
+Config.SORTEIO_APARICAO = 600      -- variação aleatória dessa distância
+Config.TEMPO_MAXIMO_CALMO = 75     -- se você enrolar, ele aparece depois desses segundos
+Config.DISTANCIA_APARICAO = 230    -- quão longe, na sua frente, ele aparece parado
+Config.ESPERA_CACADA = { 6, 10 }   -- segundos entre sumir e começar a perseguir
+Config.COMECA_ATRAS = 140          -- distância atrás de você quando a caçada começa
+Config.BONUS_VELOCIDADE = { 5, 8, 12 } -- quanto ele é mais rápido que você, em cada nível
+Config.VELOCIDADE_MINIMA = 26
+Config.DISTANCIA_PEGAR = 4.5
+Config.DISTANCIA_TELEPORTE = 280   -- se ficar mais longe que isso, ele "pula" para perto
+Config.INTERVALO_EMBOSCADA = { 28, 48 } -- de tempos em tempos ele surge na trilha à frente
+Config.ALCANCE_VISAO = { 420, 360, 230 } -- até onde o seu olhar "segura" ele, em cada nível
+
+-- Níveis (pela distância da largada, em studs) --------------------------------
+Config.NIVEIS = {
+	{ inicio = 0, nome = "NÍVEL 0 — Tarde tranquila" },
+	{ inicio = 2600, nome = "NÍVEL 1 — Entardecer" },
+	{ inicio = 5600, nome = "NÍVEL 2 — Apagão" },
+}
+
+Config.STUD_EM_METROS = 0.28
+
+-- Sons ---------------------------------------------------------------------------
+-- Cole aqui IDs de áudio da Creator Store, por exemplo "rbxassetid://1234567890".
+-- Vazio = usa um som que já vem com o Roblox (funciona, mas é improvisado).
+Config.SONS = {
+	ambiente = "",      -- zumbido do salão (em loop)
+	vento = "",         -- vento da velocidade (em loop)
+	perseguicao = "",   -- música da caçada (em loop)
+	coracao = "",       -- uma batida de coração
+	aparicao = "",      -- quando ele aparece ou some
+	grito = "",         -- o susto final
+	queda = "",         -- quando você bate
+}
+
+return Config
+]]></ProtectedString>
+			</Properties>
+		</Item>
+		<Item class="ModuleScript" referent="RBXA5410B06DD914F6B15AC635AF5FBB74A">
+			<Properties>
+				<string name="Name">Figura</string>
+				<ProtectedString name="Source"><![CDATA[--[[
+	FIGURA — monta o visual do Mascarado.
+
+	Para usar o SEU modelo: importe jogo/modelos/Mascarado.glb no Studio
+	(já com a textura limpa), renomeie o Model para "Monstro" e arraste para
+	dentro do ReplicatedStorage. O jogo usa ele no lugar do boneco provisório
+	e ajusta o tamanho para Config.ALTURA_MONSTRO.
+
+	Não precisa de animação: ele só se mexe quando ninguém está olhando.
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
+
+local Figura = {}
+
+local PRETO = Color3.fromRGB(14, 14, 16)
+local PELE = Color3.fromRGB(236, 233, 226)
+local CABELO = Color3.fromRGB(8, 8, 9)
+
+local function ruido(k)
+	local s = math.sin(k * 91.7) * 1000
+	return s - math.floor(s)
+end
+
+local function novaRaiz(cf)
+	local raiz = Instance.new("Part")
+	raiz.Name = "Raiz"
+	raiz.Size = Vector3.new(1, 1, 1)
+	raiz.Transparency = 1
+	raiz.Anchored = true
+	raiz.CanCollide = false
+	raiz.CanTouch = false
+	raiz.CanQuery = false
+	raiz.CastShadow = false
+	raiz.CFrame = cf
+	return raiz
+end
+
+-- Prende a peça na raiz (solda) ou deixa ancorada (cópias só de enfeite).
+local function prender(parte, raiz, ancorado)
+	parte.CanCollide = false
+	parte.CanTouch = false
+	parte.CanQuery = false
+	parte.Massless = true
+	if ancorado then
+		parte.Anchored = true
+	else
+		parte.Anchored = false
+		local solda = Instance.new("WeldConstraint")
+		solda.Part0 = raiz
+		solda.Part1 = parte
+		solda.Parent = parte
+	end
+end
+
+-- Boneco provisório feito de peças: alto, magro, máscara branca e cabelo preto.
+function Figura.provisorio(ancorado)
+	local modelo = Instance.new("Model")
+	modelo.Name = "Mascarado"
+	local raiz = novaRaiz(CFrame.new())
+	raiz.Parent = modelo
+
+	local function parte(nome, tamanho, cf, cor, esfera)
+		local p = Instance.new("Part")
+		p.Name = nome
+		p.Size = tamanho
+		p.CFrame = cf
+		p.Color = cor
+		p.Material = Enum.Material.SmoothPlastic
+		p.TopSurface = Enum.SurfaceType.Smooth
+		p.BottomSurface = Enum.SurfaceType.Smooth
+		if esfera then
+			local malha = Instance.new("SpecialMesh")
+			malha.MeshType = Enum.MeshType.Sphere
+			malha.Parent = p
+		end
+		prender(p, raiz, ancorado)
+		p.Parent = modelo
+		return p
+	end
+
+	-- pernas e pés (a frente é -Z)
+	for _, lado in ipairs({ -1, 1 }) do
+		parte("Perna", Vector3.new(0.5, 5.5, 0.5), CFrame.new(lado * 0.55, 2.85, 0) * CFrame.Angles(0, 0, lado * 0.04), PRETO)
+		parte("Pe", Vector3.new(0.55, 0.3, 1.1), CFrame.new(lado * 0.62, 0.15, -0.25), PRETO)
+	end
+	parte("Quadril", Vector3.new(1.3, 0.8, 0.65), CFrame.new(0, 5.85, 0), PRETO)
+	parte("Tronco", Vector3.new(1.45, 3.1, 0.7), CFrame.new(0, 7.7, -0.05) * CFrame.Angles(-0.15, 0, 0), PRETO)
+	parte("Ombros", Vector3.new(2.2, 0.45, 0.6), CFrame.new(0, 9.15, -0.25), PRETO)
+
+	-- braços compridos com garras
+	for _, lado in ipairs({ -1, 1 }) do
+		local braco = CFrame.new(lado * 1.22, 6.1, -0.25) * CFrame.Angles(0.04, 0, lado * 0.07)
+		parte("Braco", Vector3.new(0.38, 6.3, 0.38), braco, PRETO)
+		local mao = braco * CFrame.new(0, -3.15, 0)
+		for f = -1, 1 do
+			local frente = (f == 0) and -0.08 or 0
+			parte("Garra", Vector3.new(0.09, 1.25, 0.09),
+				mao * CFrame.new(f * 0.12, -0.6, frente) * CFrame.Angles(0.1, 0, f * 0.12 * lado), PRETO)
+		end
+	end
+	parte("Pescoco", Vector3.new(0.32, 1.0, 0.32), CFrame.new(0, 9.75, -0.3), PRETO)
+
+	-- cabeça: máscara branca, inclinada de lado
+	local cabeca = CFrame.new(0, 10.9, -0.35) * CFrame.Angles(0.05, 0, 0.14)
+	parte("Cabeca", Vector3.new(1.2, 1.65, 1.25), cabeca, PELE, true)
+	for _, lado in ipairs({ -1, 1 }) do
+		parte("Olho", Vector3.new(0.3, 0.42, 0.14), cabeca * CFrame.new(lado * 0.26, 0.15, -0.56), PRETO, true)
+	end
+	parte("Nariz", Vector3.new(0.13, 0.36, 0.16), cabeca * CFrame.new(0, -0.08, -0.62), PELE)
+	parte("Boca", Vector3.new(0.34, 0.08, 0.08), cabeca * CFrame.new(0, -0.45, -0.56), PRETO)
+
+	-- cabelo preto comprido
+	parte("CabeloFundo", Vector3.new(1.35, 1.75, 1.0), cabeca * CFrame.new(0, 0.1, 0.32), CABELO, true)
+	parte("CabeloTopo", Vector3.new(1.3, 0.6, 1.3), cabeca * CFrame.new(0, 0.66, 0.05), CABELO, true)
+	local mechas = {
+		{ -0.55, -1.45, -0.32, 3.2 }, { 0.55, -1.45, -0.32, 3.2 },
+		{ -0.42, -1.85, -0.42, 4.0 }, { 0.42, -1.85, -0.42, 4.0 },
+		{ -0.7, -1.5, 0.05, 3.3 }, { 0.7, -1.5, 0.05, 3.3 },
+		{ -0.35, -1.6, 0.45, 3.4 }, { 0, -1.7, 0.5, 3.6 }, { 0.35, -1.6, 0.45, 3.4 },
+	}
+	for k, m in ipairs(mechas) do
+		local giro = (ruido(k) - 0.5) * 0.25
+		parte("Mecha", Vector3.new(0.26, m[4], 0.12),
+			cabeca * CFrame.new(m[1], m[2], m[3]) * CFrame.Angles(giro, 0, giro * 0.6), CABELO)
+	end
+
+	modelo:SetAttribute("AlturaRosto", 10.9)
+	modelo:SetAttribute("LadoRosto", 0)
+	modelo.PrimaryPart = raiz
+	return modelo, raiz
+end
+
+-- Tira a textura e pinta tudo de uma cor só (Config.TEXTURA_DO_MODELO = false).
+local function pintar(modelo, cor)
+	for _, d in ipairs(modelo:GetDescendants()) do
+		if d:IsA("SurfaceAppearance") or d:IsA("Decal") or d:IsA("Texture") then
+			d:Destroy()
+		elseif d:IsA("SpecialMesh") then
+			d.TextureId = ""
+		elseif d:IsA("BasePart") then
+			if d:IsA("MeshPart") then
+				pcall(function()
+					d.TextureID = ""
+				end)
+			end
+			d.Color = cor
+			d.Material = Enum.Material.SmoothPlastic
+		end
+	end
+end
+
+-- Prepara um modelo seu: tira scripts, ajusta o tamanho e cria a raiz no chão.
+function Figura.preparar(modelo, ancorado)
+	for _, d in ipairs(modelo:GetDescendants()) do
+		if d:IsA("BaseScript") then
+			d:Destroy()
+		elseif d:IsA("Humanoid") then
+			d.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+			d.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+		end
+	end
+	if not Config.TEXTURA_DO_MODELO then
+		pintar(modelo, Config.COR_DO_CORPO)
+	end
+	local _, tamanho = modelo:GetBoundingBox()
+	if tamanho.Y > 0.05 then
+		modelo:ScaleTo(modelo:GetScale() * Config.ALTURA_MONSTRO / tamanho.Y)
+	end
+	local cf, tam = modelo:GetBoundingBox()
+	local pe = cf.Position - Vector3.new(0, tam.Y / 2, 0)
+	local raiz = novaRaiz(CFrame.new(pe) * CFrame.Angles(0, math.rad(Config.GIRO_MONSTRO), 0))
+	for _, p in ipairs(modelo:GetDescendants()) do
+		if p:IsA("BasePart") then
+			prender(p, raiz, ancorado)
+		end
+	end
+	raiz.Parent = modelo
+	modelo:SetAttribute("AlturaRosto", tam.Y * Config.ALTURA_ROSTO)
+	modelo:SetAttribute("LadoRosto", tam.Y * Config.LADO_ROSTO)
+	modelo.PrimaryPart = raiz
+	return modelo, raiz
+end
+
+-- Cria o Mascarado: o seu modelo, se existir, ou o provisório.
+-- Retorna (modelo, raiz). A raiz fica no chão, entre os pés, olhando para -Z.
+function Figura.criar(ancorado)
+	local seu = ReplicatedStorage:FindFirstChild("Monstro")
+	if seu and seu:IsA("Model") then
+		local ok, modelo, raiz = pcall(function()
+			return Figura.preparar(seu:Clone(), ancorado)
+		end)
+		if ok and modelo then
+			modelo.Name = "Mascarado"
+			return modelo, raiz
+		end
+		warn("[Trilha Sem Fim] Não deu para usar o seu modelo 'Monstro': " .. tostring(modelo))
+	end
+	return Figura.provisorio(ancorado)
+end
+
+return Figura
+]]></ProtectedString>
+			</Properties>
+		</Item>
+		<Item class="ModuleScript" referent="RBX372C8412002A0819BA693F809C898B02">
+			<Properties>
+				<string name="Name">Mundo</string>
+				<ProtectedString name="Source"><![CDATA[--[[
+	MUNDO — a matemática do mapa. Este módulo não cria nada, só calcula.
+	O servidor e os jogadores fazem as mesmas contas, então a trilha é
+	igual para todo mundo.
+
+	A trilha segue o eixo +Z a partir de Z = 0 (a largada) e não acaba.
+]]
+
+local Mundo = {}
+
+Mundo.CHUNK = 192            -- comprimento de cada pedaço do mapa
+Mundo.GRADE = 64             -- distância entre as colunas
+Mundo.COLUNAS = 3            -- colunas de -3 a +3 (x de -192 a 192)
+Mundo.BORDA = 212            -- o terreno vai de -BORDA a +BORDA em X
+Mundo.TETO = 110             -- altura do teto
+Mundo.RAIO_COLUNA = 5
+Mundo.LARGURA_TRILHA = 10
+Mundo.ACOSTAMENTO = 14       -- faixa em que a trilha se mistura com os morros
+Mundo.LIVRE = 18             -- nenhuma coluna nasce a menos disso da trilha
+Mundo.Y_MIN = -12            -- fundo do terreno
+Mundo.Y_MAX = 40             -- topo da área do terreno
+Mundo.LARGADA_Z = 8
+
+local sin, cos, sqrt, floor, abs = math.sin, math.cos, math.sqrt, math.floor, math.abs
+
+-- Centro da trilha (x) para cada z.
+function Mundo.trilhaX(z)
+	return 34 * sin(z * 0.0093 + 0.6) + 17 * sin(z * 0.023 + 2.1) + 3 * sin(z * 0.055 + 4.0)
+end
+
+-- Inclinação da trilha (dx/dz).
+function Mundo.trilhaDX(z)
+	return 34 * 0.0093 * cos(z * 0.0093 + 0.6)
+		+ 17 * 0.023 * cos(z * 0.023 + 2.1)
+		+ 3 * 0.055 * cos(z * 0.055 + 4.0)
+end
+
+-- Altura da trilha: sobe e desce devagar.
+function Mundo.alturaTrilha(z)
+	return 9 + 4 * sin(z * 0.012 + 1.0) + 2.5 * sin(z * 0.031 + 0.5)
+end
+
+-- Morros verdes "perfeitos demais".
+function Mundo.alturaMorros(x, z)
+	return 9
+		+ 7 * sin(x * 0.031 + 1.3) * cos(z * 0.019 + 0.4)
+		+ 4.5 * sin(z * 0.043 + x * 0.012 + 2.2)
+		+ 3 * cos(x * 0.067 - z * 0.029 + 0.9)
+		+ 2 * sin(x * 0.11 + z * 0.083)
+end
+
+-- Distância (quase perpendicular) de um ponto até o centro da trilha.
+function Mundo.distTrilha(x, z)
+	local d = Mundo.trilhaDX(z)
+	return abs(x - Mundo.trilhaX(z)) / sqrt(1 + d * d)
+end
+
+-- Altura do chão em (x, z) e se ali é a terra da trilha.
+function Mundo.altura(x, z)
+	local d = Mundo.distTrilha(x, z)
+	local meia = Mundo.LARGURA_TRILHA / 2
+	local ht = Mundo.alturaTrilha(z) - 0.4
+	if d <= meia then
+		return ht, true
+	end
+	local hm = Mundo.alturaMorros(x, z)
+	if d >= meia + Mundo.ACOSTAMENTO then
+		return hm, false
+	end
+	local t = (d - meia) / Mundo.ACOSTAMENTO
+	t = t * t * (3 - 2 * t)
+	return ht + (hm - ht) * t, false
+end
+
+-- Direção da trilha em z (x, z normalizados).
+function Mundo.direcaoTrilha(z)
+	local dx = Mundo.trilhaDX(z)
+	local n = sqrt(1 + dx * dx)
+	return dx / n, 1 / n
+end
+
+-- Número "aleatório" fixo entre 0 e 1 (sempre o mesmo para os mesmos a, b).
+function Mundo.sorteio(a, b)
+	local s = sin(a * 12.9898 + b * 78.233) * 43758.5453
+	return s - floor(s)
+end
+
+-- Casinhas cor-de-rosa do pedaço i (no máximo duas).
+local cacheCasas = {}
+function Mundo.casas(i)
+	local lista = cacheCasas[i]
+	if lista then
+		return lista
+	end
+	lista = {}
+	for k = 1, 2 do
+		local chance = (k == 1) and 0.62 or 0.22
+		if Mundo.sorteio(i, k * 7.1) < chance then
+			local z = i * Mundo.CHUNK + 30 + Mundo.sorteio(i, k * 3.3) * 132
+			local lado = (Mundo.sorteio(i, k * 5.7) < 0.5) and -1 or 1
+			local dist = 24 + Mundo.sorteio(i, k * 9.9) * 26
+			local x = Mundo.trilhaX(z) + lado * dist
+			local ok = abs(x) < Mundo.BORDA - 30
+				and abs(z - Mundo.LARGADA_Z) > 50
+				and Mundo.distTrilha(x, z) > 19
+			for _, outra in ipairs(lista) do
+				if (outra.x - x) ^ 2 + (outra.z - z) ^ 2 < 40 * 40 then
+					ok = false
+				end
+			end
+			if ok then
+				-- a porta fica virada para a trilha
+				local giro = (lado > 0) and (math.pi / 2) or (-math.pi / 2)
+				giro = giro + (Mundo.sorteio(i, k * 2.2) - 0.5) * 0.6
+				table.insert(lista, { x = x, z = z, giro = giro })
+			end
+		end
+	end
+	cacheCasas[i] = lista
+	return lista
+end
+
+function Mundo.casaPerto(x, z, raio)
+	local i = floor(z / Mundo.CHUNK)
+	for j = i - 1, i + 1 do
+		for _, c in ipairs(Mundo.casas(j)) do
+			if (c.x - x) ^ 2 + (c.z - z) ^ 2 < raio * raio then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+-- gx vai de -COLUNAS a COLUNAS; gz é o número global da fileira (z = gz * GRADE).
+function Mundo.temColuna(gx, gz)
+	local x, z = gx * Mundo.GRADE, gz * Mundo.GRADE
+	if Mundo.distTrilha(x, z) < Mundo.LIVRE then
+		return false
+	end
+	if Mundo.casaPerto(x, z, 18) then
+		return false
+	end
+	return true
+end
+
+-- Tudo o que existe no pedaço i: colunas, arcos e casas.
+function Mundo.planejar(i)
+	local plano = { colunas = {}, arcos = {}, casas = Mundo.casas(i) }
+	local g = Mundo.GRADE
+	local fileiras = floor(Mundo.CHUNK / g)
+	for f = 0, fileiras - 1 do
+		local gz = i * fileiras + f
+		for gx = -Mundo.COLUNAS, Mundo.COLUNAS do
+			if Mundo.temColuna(gx, gz) then
+				table.insert(plano.colunas, { x = gx * g, z = gz * g })
+				if gx < Mundo.COLUNAS and Mundo.temColuna(gx + 1, gz) then
+					table.insert(plano.arcos, { x1 = gx * g, z1 = gz * g, x2 = (gx + 1) * g, z2 = gz * g })
+				end
+				if Mundo.temColuna(gx, gz + 1) then
+					table.insert(plano.arcos, { x1 = gx * g, z1 = gz * g, x2 = gx * g, z2 = (gz + 1) * g })
+				end
+			end
+		end
+	end
+	return plano
+end
+
+-- Em que nível (1, 2, 3...) o z está.
+function Mundo.nivel(z, niveis)
+	local n = 1
+	for k, nv in ipairs(niveis) do
+		if z >= nv.inicio then
+			n = k
+		end
+	end
+	return n
+end
+
+return Mundo
+]]></ProtectedString>
+			</Properties>
+		</Item>
+	</Item>
+	<Item class="ServerScriptService" referent="RBX9A318E861576935D0A3590CCC503E13E">
+		<Properties>
+			<string name="Name">ServerScriptService</string>
+		</Properties>
+		<Item class="Script" referent="RBXF174C34BC0020214DDDFEDA9C0FE38B0">
+			<Properties>
+				<string name="Name">LEIA-ME</string>
+				<bool name="Disabled">true</bool>
+				<ProtectedString name="Source"><![CDATA[--[[
+	TRILHA SEM FIM — leia antes de jogar
+
+	1. Seu monstro: File > Import 3D > escolha jogo/modelos/Mascarado.glb.
+	   Depois de importar, renomeie o Model para  Monstro  e arraste para
+	   dentro do ReplicatedStorage. Sem ele, o jogo usa um boneco provisório.
+	2. Aperte Play (F5). W pedala, A/D vira, segure Q para olhar para trás.
+	3. Ajustes (velocidade, distâncias, sons): ReplicatedStorage > Config.
+
+	Este script fica desligado de propósito; ele só guarda este recado.
+	O passo a passo completo está no arquivo LEIA-ME.md, na pasta jogo.
+]]
+]]></ProtectedString>
+			</Properties>
+		</Item>
+		<Item class="ModuleScript" referent="RBX3E480497C1E71678E6BF31A39BFAB1EA">
+			<Properties>
+				<string name="Name">Construtor</string>
+				<ProtectedString name="Source"><![CDATA[--[[
+	CONSTRUTOR — monta e desmonta os pedaços (chunks) do salão sem fim:
+	morros e trilha (terreno), colunas, arcos, teto com claraboias,
+	paredes com janelas de luz e casinhas cor-de-rosa.
+
+	Só existem os pedaços perto dos jogadores. Os que ficam para trás somem.
+]]
+
+local Workspace = game:GetService("Workspace")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Mundo = require(ReplicatedStorage:WaitForChild("Mundo"))
+
+local Construtor = {}
+
+local terreno = Workspace.Terrain
+local pastaMundo = Instance.new("Folder")
+pastaMundo.Name = "Mundo"
+pastaMundo.Parent = Workspace
+
+local BRANCO = Color3.fromRGB(236, 236, 230)
+local BRANCO_SOMBRA = Color3.fromRGB(224, 224, 218)
+local ROSA = Color3.fromRGB(238, 168, 180)
+local ROSA_ESCURO = Color3.fromRGB(205, 120, 135)
+local CINZA = Color3.fromRGB(178, 178, 184)
+local VIDRO = Color3.fromRGB(52, 66, 82)
+local MOLDURA = Color3.fromRGB(246, 246, 244)
+local LUZ = Color3.fromRGB(255, 253, 245)
+
+local RES = 4
+local MEIO_VAO = Mundo.GRADE / 2 - Mundo.RAIO_COLUNA
+local MOLA = Mundo.TETO - 3 - MEIO_VAO -- altura onde os arcos começam
+
+local pedacos = {} -- [i] = { pasta = Folder, pronto = bool }
+
+local function peca(pai, tamanho, cf, cor, material, forma)
+	local p = Instance.new("Part")
+	if forma then
+		p.Shape = forma
+	end
+	p.Anchored = true
+	p.Size = tamanho
+	p.CFrame = cf
+	p.Color = cor
+	p.Material = material or Enum.Material.SmoothPlastic
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Parent = pai
+	return p
+end
+
+-- Terreno -----------------------------------------------------------------------
+
+local function escreverTerreno(i)
+	local z0 = i * Mundo.CHUNK
+	local xMin, xMax = -Mundo.BORDA, Mundo.BORDA
+	local regiao = Region3.new(Vector3.new(xMin, Mundo.Y_MIN, z0), Vector3.new(xMax, Mundo.Y_MAX, z0 + Mundo.CHUNK))
+	local nx = math.floor((xMax - xMin) / RES)
+	local ny = math.floor((Mundo.Y_MAX - Mundo.Y_MIN) / RES)
+	local nz = math.floor(Mundo.CHUNK / RES)
+	local grama, terra, ar = Enum.Material.Grass, Enum.Material.Ground, Enum.Material.Air
+	local materiais, ocupacao = {}, {}
+	for ix = 1, nx do
+		local colunaM, colunaO = {}, {}
+		materiais[ix] = colunaM
+		ocupacao[ix] = colunaO
+		for iy = 1, ny do
+			colunaM[iy] = {}
+			colunaO[iy] = {}
+		end
+		local x = xMin + (ix - 0.5) * RES
+		for iz = 1, nz do
+			local z = z0 + (iz - 0.5) * RES
+			local h, naTrilha = Mundo.altura(x, z)
+			local mat = naTrilha and terra or grama
+			for iy = 1, ny do
+				local base = Mundo.Y_MIN + (iy - 1) * RES
+				local o = (h - base) / RES
+				if o >= 1 then
+					colunaM[iy][iz] = mat
+					colunaO[iy][iz] = 1
+				elseif o > 0 then
+					colunaM[iy][iz] = mat
+					colunaO[iy][iz] = o
+				else
+					colunaM[iy][iz] = ar
+					colunaO[iy][iz] = 0
+				end
+			end
+		end
+	end
+	terreno:WriteVoxels(regiao, RES, materiais, ocupacao)
+end
+
+local function limparTerreno(i)
+	local z0 = i * Mundo.CHUNK
+	local centro = CFrame.new(0, (Mundo.Y_MIN + Mundo.Y_MAX) / 2, z0 + Mundo.CHUNK / 2)
+	local tamanho = Vector3.new(Mundo.BORDA * 2, Mundo.Y_MAX - Mundo.Y_MIN, Mundo.CHUNK)
+	terreno:FillBlock(centro, tamanho, Enum.Material.Air)
+end
+
+-- Salão ---------------------------------------------------------------------------
+
+local function coluna(pai, x, z)
+	local altura = Mundo.TETO - Mundo.Y_MIN
+	local d = Mundo.RAIO_COLUNA * 2
+	local deitada = CFrame.Angles(0, 0, math.pi / 2) -- cilindros do Roblox deitam no eixo X
+	peca(pai, Vector3.new(altura, d, d), CFrame.new(x, (Mundo.TETO + Mundo.Y_MIN) / 2, z) * deitada, BRANCO, nil, Enum.PartType.Cylinder)
+	peca(pai, Vector3.new(3, d + 2, d + 2), CFrame.new(x, MOLA, z) * deitada, BRANCO_SOMBRA, nil, Enum.PartType.Cylinder)
+end
+
+-- Arco entre duas colunas, feito de 6 gomos.
+local function arco(pai, x1, z1, x2, z2)
+	local a = Vector3.new(x1, MOLA, z1)
+	local b = Vector3.new(x2, MOLA, z2)
+	local dir = (b - a).Unit
+	local centro = (a + b) / 2
+	local raio = (b - a).Magnitude / 2 - Mundo.RAIO_COLUNA
+	local cima = Vector3.new(0, 1, 0)
+	local atravessado = dir:Cross(cima).Unit
+	local N = 6
+	local anterior = centro + dir * raio
+	for k = 1, N do
+		local ang = math.pi * k / N
+		local ponto = centro + dir * (raio * math.cos(ang)) + cima * (raio * math.sin(ang))
+		local meio = (anterior + ponto) / 2
+		local radial = (meio - centro).Unit
+		local comprimento = (ponto - anterior).Magnitude + 1
+		peca(pai, Vector3.new(4, 3.5, comprimento), CFrame.fromMatrix(meio, atravessado, radial), BRANCO)
+		anterior = ponto
+	end
+end
+
+-- Teto: vigas em grade com claraboias abertas (a luz entra por elas).
+local function teto(pai, i)
+	local z0 = i * Mundo.CHUNK
+	local g = Mundo.GRADE
+	local largura = Mundo.BORDA * 2 + 8
+	local y = Mundo.TETO
+	local vao = g - 24
+	for f = 0, Mundo.CHUNK / g - 1 do
+		local z = z0 + f * g
+		peca(pai, Vector3.new(largura, 6, 24), CFrame.new(0, y, z), BRANCO)
+		for m = 1, 2 do
+			peca(pai, Vector3.new(largura, 1.2, 1.2), CFrame.new(0, y - 1.5, z + 12 + m * vao / 3), BRANCO)
+		end
+	end
+	for gx = -Mundo.COLUNAS, Mundo.COLUNAS do
+		local x = gx * g
+		peca(pai, Vector3.new(24, 6, Mundo.CHUNK), CFrame.new(x, y, z0 + Mundo.CHUNK / 2), BRANCO)
+		if gx < Mundo.COLUNAS then
+			for m = 1, 2 do
+				peca(pai, Vector3.new(1.2, 1.2, Mundo.CHUNK), CFrame.new(x + 12 + m * vao / 3, y - 1.5, z0 + Mundo.CHUNK / 2), BRANCO)
+			end
+		end
+	end
+end
+
+local function paredes(pai, i)
+	local z0 = i * Mundo.CHUNK
+	local yBase, yTopo = Mundo.Y_MIN - 4, Mundo.TETO + 3
+	for _, lado in ipairs({ -1, 1 }) do
+		peca(pai, Vector3.new(4, yTopo - yBase, Mundo.CHUNK),
+			CFrame.new(lado * (Mundo.BORDA + 2), (yTopo + yBase) / 2, z0 + Mundo.CHUNK / 2), BRANCO)
+		for m = 0, 2 do
+			local janela = peca(pai, Vector3.new(0.4, 34, 13),
+				CFrame.new(lado * (Mundo.BORDA - 0.1), 58, z0 + 32 + m * 64), LUZ, Enum.Material.Neon)
+			janela.CastShadow = false
+		end
+	end
+end
+
+local function paredeDoFundo(pai)
+	local yBase, yTopo = Mundo.Y_MIN - 4, Mundo.TETO + 3
+	local z = -Mundo.CHUNK - 2
+	peca(pai, Vector3.new(Mundo.BORDA * 2 + 8, yTopo - yBase, 4), CFrame.new(0, (yTopo + yBase) / 2, z), BRANCO)
+	for m = -2, 2 do
+		local janela = peca(pai, Vector3.new(13, 34, 0.4), CFrame.new(m * 64 + 32, 58, z + 2.1), LUZ, Enum.Material.Neon)
+		janela.CastShadow = false
+	end
+end
+
+-- Casinha cor-de-rosa com a porta virada para a trilha.
+local function casa(pai, c)
+	local modelo = Instance.new("Model")
+	modelo.Name = "CasaRosa"
+	local centro = Mundo.altura(c.x, c.z)
+	local cosg, sing = math.cos(c.giro), math.sin(c.giro)
+	local menor = centro
+	for _, k in ipairs({ { 8, 6 }, { -8, 6 }, { 8, -6 }, { -8, -6 } }) do
+		local wx = c.x + k[1] * cosg + k[2] * sing
+		local wz = c.z - k[1] * sing + k[2] * cosg
+		local hk = Mundo.altura(wx, wz)
+		if hk < menor then
+			menor = hk
+		end
+	end
+	local h = (menor + centro) / 2
+	local base = CFrame.new(c.x, h, c.z) * CFrame.Angles(0, c.giro, 0)
+	local function p(tamanho, deslocamento, cor, material)
+		return peca(modelo, tamanho, base * deslocamento, cor, material)
+	end
+	local s = 12 / math.sqrt(2)
+	p(Vector3.new(18, 9, 14), CFrame.new(0, -3.5, 0), CINZA, Enum.Material.Concrete)          -- fundação
+	p(Vector3.new(16, 11, 12), CFrame.new(0, 6.5, 0), ROSA, Enum.Material.WoodPlanks)          -- paredes
+	p(Vector3.new(16, s, s), CFrame.new(0, 12, 0) * CFrame.Angles(math.pi / 4, 0, 0), ROSA, Enum.Material.WoodPlanks) -- empenas
+	p(Vector3.new(17.4, 0.8, 10), CFrame.new(0, 15.28, -3.28) * CFrame.Angles(-math.pi / 4, 0, 0), CINZA, Enum.Material.Slate)
+	p(Vector3.new(17.4, 0.8, 10), CFrame.new(0, 15.28, 3.28) * CFrame.Angles(math.pi / 4, 0, 0), CINZA, Enum.Material.Slate)
+	p(Vector3.new(1.8, 5, 1.8), CFrame.new(4.5, 16.5, 2.6), ROSA_ESCURO, Enum.Material.Brick)  -- chaminé
+	p(Vector3.new(3.6, 6.8, 0.3), CFrame.new(0, 4.4, -6.1), MOLDURA)                           -- porta
+	p(Vector3.new(2.8, 6.1, 0.34), CFrame.new(0, 4.1, -6.14), ROSA_ESCURO, Enum.Material.WoodPlanks)
+	for _, lx in ipairs({ -5, 5 }) do
+		p(Vector3.new(3.2, 3.4, 0.3), CFrame.new(lx, 7.2, -6.1), MOLDURA)
+		p(Vector3.new(2.4, 2.6, 0.34), CFrame.new(lx, 7.2, -6.14), VIDRO)
+	end
+	for _, lx in ipairs({ -8.1, 8.1 }) do
+		p(Vector3.new(0.3, 3.4, 3.2), CFrame.new(lx, 7.2, 0), MOLDURA)
+		p(Vector3.new(0.34, 2.6, 2.4), CFrame.new(lx * 1.005, 7.2, 0), VIDRO)
+	end
+	modelo.Parent = pai
+end
+
+-- API ------------------------------------------------------------------------------
+
+function Construtor.existe(i)
+	return pedacos[i] ~= nil
+end
+
+function Construtor.pronto(i)
+	return pedacos[i] ~= nil and pedacos[i].pronto == true
+end
+
+function Construtor.lista()
+	local t = {}
+	for i in pairs(pedacos) do
+		table.insert(t, i)
+	end
+	return t
+end
+
+-- Monta o pedaço i (espera alguns quadros no meio para não travar o servidor).
+function Construtor.criar(i)
+	if pedacos[i] then
+		return
+	end
+	local registro = { pronto = false }
+	pedacos[i] = registro
+	local pasta = Instance.new("Folder")
+	pasta.Name = "Pedaco_" .. i
+	registro.pasta = pasta
+
+	escreverTerreno(i)
+	task.wait()
+	local plano = Mundo.planejar(i)
+	for _, c in ipairs(plano.colunas) do
+		coluna(pasta, c.x, c.z)
+	end
+	for _, a in ipairs(plano.arcos) do
+		arco(pasta, a.x1, a.z1, a.x2, a.z2)
+	end
+	task.wait()
+	teto(pasta, i)
+	paredes(pasta, i)
+	for _, c in ipairs(plano.casas) do
+		casa(pasta, c)
+	end
+	if i == -1 then
+		paredeDoFundo(pasta)
+	end
+	pasta.Parent = pastaMundo
+	registro.pronto = true
+end
+
+-- Desmonta o pedaço i (se ainda estiver sendo montado, fica para a próxima).
+function Construtor.remover(i)
+	local registro = pedacos[i]
+	if not registro or not registro.pronto then
+		return
+	end
+	pedacos[i] = nil
+	registro.pasta:Destroy()
+	limparTerreno(i)
+end
+
+return Construtor
+]]></ProtectedString>
+			</Properties>
+		</Item>
+		<Item class="ModuleScript" referent="RBX1A10A8F3B591ABF9BDA9AE16D4FFE3E5">
+			<Properties>
+				<string name="Name">Monstro</string>
+				<ProtectedString name="Source"><![CDATA[--[[
+	MONSTRO — o Mascarado. Cada ciclista tem o seu.
+
+	Como no vídeo:
+	  1. calma      — nada acontece; tudo parece normal.
+	  2. aparição   — ele surge parado na trilha, lá na frente, olhando.
+	  3. sumido     — você chega perto e ele some.
+	  4. caçada     — ele vem atrás de você. REGRA DE OURO: ele só se mexe
+	                  quando NINGUÉM está olhando para ele.
+	  5. pegou      — queda, a cara dele em cima de você, fim da corrida.
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local Mundo = require(ReplicatedStorage:WaitForChild("Mundo"))
+local Figura = require(ReplicatedStorage:WaitForChild("Figura"))
+
+local Monstro = {}
+Monstro.__index = Monstro
+Monstro.porNome = {}
+
+local pasta = Instance.new("Folder")
+pasta.Name = "Monstros"
+pasta.Parent = Workspace
+
+local function sortear(intervalo)
+	return intervalo[1] + math.random() * (intervalo[2] - intervalo[1])
+end
+
+function Monstro.novo(jogador, evento, aoPegar)
+	local self = setmetatable({}, Monstro)
+	self.jogador = jogador
+	self.evento = evento
+	self.aoPegar = aoPegar
+	self.fase = "calma"
+	self.inicio = os.clock()
+	self.gatilho = Config.PRIMEIRA_APARICAO + math.random() * Config.SORTEIO_APARICAO
+	self.vistoPor = {}
+	self.semSerVisto = 0
+	self.nome = "Mascarado_" .. jogador.UserId
+	return self
+end
+
+function Monstro:destruir()
+	if self.modelo then
+		self.modelo:Destroy()
+		self.modelo = nil
+	end
+	if Monstro.porNome[self.nome] == self then
+		Monstro.porNome[self.nome] = nil
+	end
+	self.fase = "fim"
+end
+
+-- Algum jogador está olhando para ele agora?
+function Monstro:observado(agora)
+	for _, quando in pairs(self.vistoPor) do
+		if agora - quando < 0.45 then
+			return true
+		end
+	end
+	return false
+end
+
+function Monstro:garantirModelo()
+	if self.modelo then
+		return
+	end
+	local modelo, raiz = Figura.criar(false)
+	modelo.Name = self.nome
+	modelo:SetAttribute("Alvo", self.jogador.UserId)
+	self.modelo = modelo
+	self.raiz = raiz
+
+	-- um zumbido grave que só se ouve de perto
+	local som = Instance.new("Sound")
+	som.Name = "Zumbido"
+	som.Looped = true
+	som.RollOffMode = Enum.RollOffMode.InverseTapered
+	som.RollOffMinDistance = 8
+	som.RollOffMaxDistance = 110
+	if Config.SONS.perseguicao ~= "" then
+		som.SoundId = Config.SONS.perseguicao
+		som.Volume = 0.8
+	else
+		som.SoundId = "rbxasset://sounds/action_falling.mp3"
+		som.PlaybackSpeed = 0.2
+		som.Volume = 1.2
+	end
+	som.Parent = raiz
+	Monstro.porNome[self.nome] = self
+end
+
+function Monstro:colocar(x, z, olharX, olharZ)
+	local y = Mundo.altura(x, z)
+	local pos = Vector3.new(x, y, z)
+	local alvo = Vector3.new(olharX, y, olharZ)
+	if (alvo - pos).Magnitude < 0.05 then
+		alvo = pos + Vector3.new(0, 0, -1)
+	end
+	local cf = CFrame.lookAt(pos, alvo)
+	if self.modelo.Parent then
+		self.raiz.CFrame = cf -- no mapa: as soldas levam o corpo junto
+	else
+		self.modelo:PivotTo(cf) -- fora do mapa as soldas não agem: move peça por peça
+	end
+	self.pos = pos
+end
+
+function Monstro:mostrar(sim)
+	if self.modelo then
+		self.modelo.Parent = sim and pasta or nil
+	end
+end
+
+function Monstro:aparecer(p)
+	self:garantirModelo()
+	local z = p.Z + Config.DISTANCIA_APARICAO
+	self:colocar(Mundo.trilhaX(z), z, p.X, p.Z)
+	self:mostrar(true)
+	self.fase = "aparicao"
+	self.desde = os.clock()
+	self.evento:FireClient(self.jogador, "aparicao")
+end
+
+function Monstro:sumir(agora)
+	self:mostrar(false)
+	self.fase = "sumido"
+	self.volta = agora + sortear(Config.ESPERA_CACADA)
+	self.evento:FireClient(self.jogador, "sumiu")
+end
+
+function Monstro:comecarCacada(p, agora)
+	local z = p.Z - Config.COMECA_ATRAS
+	self:colocar(Mundo.trilhaX(z), z, p.X, p.Z)
+	self:mostrar(true)
+	self.fase = "cacada"
+	self.semSerVisto = 0
+	self.proximaEmboscada = agora + sortear(Config.INTERVALO_EMBOSCADA)
+	local som = self.raiz:FindFirstChild("Zumbido")
+	if som then
+		som:Play()
+	end
+	self.evento:FireClient(self.jogador, "cacada")
+end
+
+function Monstro:cacar(dt, p, vJogador, agora)
+	local delta = Vector3.new(p.X - self.pos.X, 0, p.Z - self.pos.Z)
+	local d = delta.Magnitude
+	if d < Config.DISTANCIA_PEGAR then
+		self.fase = "pegou"
+		local som = self.raiz:FindFirstChild("Zumbido")
+		if som then
+			som:Stop()
+		end
+		self.evento:FireClient(self.jogador, "pego")
+		self.aoPegar(self.jogador)
+		return
+	end
+
+	-- alguém está olhando: ele fica parado como uma estátua
+	if self:observado(agora) then
+		self.semSerVisto = 0
+		return
+	end
+	self.semSerVisto = self.semSerVisto + dt
+
+	-- ficou para trás demais: aparece de novo atrás de você
+	if d > Config.DISTANCIA_TELEPORTE then
+		local z = p.Z - Config.COMECA_ATRAS
+		self:colocar(Mundo.trilhaX(z), z, p.X, p.Z)
+		return
+	end
+
+	-- emboscada: surge parado na trilha, à sua frente
+	if agora > self.proximaEmboscada and d > 40 then
+		self.proximaEmboscada = agora + sortear(Config.INTERVALO_EMBOSCADA)
+		local z = p.Z + 150 + math.random() * 40
+		self:colocar(Mundo.trilhaX(z), z, p.X, p.Z)
+		self.evento:FireClient(self.jogador, "emboscada")
+		return
+	end
+
+	-- anda até você (mais rápido se você passa muito tempo sem olhar)
+	local nivel = Mundo.nivel(p.Z, Config.NIVEIS)
+	local bonus = Config.BONUS_VELOCIDADE[nivel] or Config.BONUS_VELOCIDADE[#Config.BONUS_VELOCIDADE]
+	bonus = bonus * (1 + math.min(self.semSerVisto / 6, 1) * 0.6)
+	local v = math.max(Config.VELOCIDADE_MINIMA, vJogador + bonus)
+	local passo = math.min(v * dt, d - 1.5)
+	local dir = delta / d
+	self:colocar(self.pos.X + dir.X * passo, self.pos.Z + dir.Z * passo, p.X, p.Z)
+end
+
+-- Chamado a cada quadro pelo servidor.
+function Monstro:atualizar(dt, raizJogador, vJogador)
+	local agora = os.clock()
+	local p = raizJogador.Position
+	if self.fase == "calma" then
+		if p.Z > self.gatilho or (agora - self.inicio > Config.TEMPO_MAXIMO_CALMO and p.Z > 300) then
+			self:aparecer(p)
+		end
+	elseif self.fase == "aparicao" then
+		local d = Vector3.new(self.pos.X - p.X, 0, self.pos.Z - p.Z).Magnitude
+		if d < 70 or agora - self.desde > 12 or p.Z > self.pos.Z - 4 then
+			self:sumir(agora)
+		end
+	elseif self.fase == "sumido" then
+		if agora > self.volta then
+			self:comecarCacada(p, agora)
+		end
+	elseif self.fase == "cacada" then
+		self:cacar(dt, p, vJogador, agora)
+	end
+end
+
+return Monstro
+]]></ProtectedString>
+			</Properties>
+		</Item>
+		<Item class="Script" referent="RBX9C53BF3CDC7E2E6D7C3A71C68AEE96AE">
+			<Properties>
+				<string name="Name">Servidor</string>
+				<ProtectedString name="Source"><![CDATA[--[[
+	TRILHA SEM FIM — servidor
+	"POV: você foi pedalar e entrou nos Backrooms."
+
+	Este script:
+	  • monta o mapa em pedaços perto dos jogadores (e apaga os que ficam para trás);
+	  • coloca cada jogador na largada, em cima de uma bike;
+	  • cuida do Mascarado de cada jogador;
+	  • guarda a distância e o recorde (o recorde fica salvo depois de publicar o jogo).
+]]
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+local Lighting = game:GetService("Lighting")
+local SoundService = game:GetService("SoundService")
+local PhysicsService = game:GetService("PhysicsService")
+local DataStoreService = game:GetService("DataStoreService")
+
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local Mundo = require(ReplicatedStorage:WaitForChild("Mundo"))
+local Construtor = require(script.Parent:WaitForChild("Construtor"))
+local Monstro = require(script.Parent:WaitForChild("Monstro"))
+
+Players.CharacterAutoLoads = false
+
+-- Remotos ---------------------------------------------------------------------------
+local remotos = Instance.new("Folder")
+remotos.Name = "Remotos"
+local evento = Instance.new("RemoteEvent")
+evento.Name = "Evento"
+evento.Parent = remotos
+local observar = Instance.new("RemoteEvent")
+observar.Name = "Observar"
+observar.Parent = remotos
+remotos.Parent = ReplicatedStorage
+
+-- Luz, névoa, eco e cores do terreno ------------------------------------------------
+local function efeito(classe, propriedades)
+	local e = Lighting:FindFirstChildOfClass(classe) or Instance.new(classe)
+	for nome, valor in pairs(propriedades) do
+		e[nome] = valor
+	end
+	e.Parent = Lighting
+	return e
+end
+
+Lighting.Brightness = 2.6
+Lighting.ClockTime = 14.5
+Lighting.GlobalShadows = true
+Lighting.Ambient = Color3.fromRGB(120, 120, 118)
+Lighting.OutdoorAmbient = Color3.fromRGB(150, 150, 148)
+Lighting.EnvironmentDiffuseScale = 1
+Lighting.EnvironmentSpecularScale = 0.6
+efeito("Atmosphere", {
+	Density = 0.32, Offset = 0.1, Glare = 0.15, Haze = 1.6,
+	Color = Color3.fromRGB(240, 240, 235), Decay = Color3.fromRGB(220, 225, 230),
+})
+efeito("BloomEffect", { Intensity = 0.5, Size = 28, Threshold = 1.3 })
+efeito("SunRaysEffect", { Intensity = 0.05, Spread = 0.7 })
+efeito("ColorCorrectionEffect", { Saturation = 0.05, Contrast = 0.04 })
+SoundService.AmbientReverb = Enum.ReverbType.Hangar
+
+local terreno = Workspace.Terrain
+terreno:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(94, 158, 58))
+terreno:SetMaterialColor(Enum.Material.Ground, Color3.fromRGB(128, 97, 66))
+pcall(function()
+	terreno.Decoration = true -- grama balançando
+end)
+
+-- Ciclistas não batem uns nos outros
+pcall(function()
+	PhysicsService:RegisterCollisionGroup("Ciclistas")
+end)
+pcall(function()
+	PhysicsService:CollisionGroupSetCollidable("Ciclistas", "Ciclistas", false)
+end)
+
+-- Largada ------------------------------------------------------------------------------
+local function cframeLargada()
+	local z = Mundo.LARGADA_Z
+	local x, y = Mundo.trilhaX(z), Mundo.alturaTrilha(z) - 0.4
+	local dx, dz = Mundo.direcaoTrilha(z)
+	local pos = Vector3.new(x, y - 0.5, z)
+	return CFrame.lookAt(pos, pos + Vector3.new(dx, 0, dz))
+end
+
+local largada = Workspace:FindFirstChild("Largada")
+if not largada then
+	largada = Instance.new("SpawnLocation")
+	largada.Name = "Largada"
+	largada.Size = Vector3.new(8, 1, 8)
+	largada.Transparency = 1
+	largada.Anchored = true
+	largada.Neutral = true
+	largada.Duration = 0
+	largada.Parent = Workspace
+end
+largada.CFrame = cframeLargada()
+
+-- Recordes -------------------------------------------------------------------------------
+local banco = nil
+do
+	local ok, resultado = pcall(function()
+		return DataStoreService:GetDataStore("TrilhaSemFim_Recordes_v1")
+	end)
+	if ok then
+		banco = resultado
+	end
+end
+local avisouBanco = false
+
+local function carregarRecorde(jogador)
+	if not banco then
+		return 0
+	end
+	local ok, valor = pcall(function()
+		return banco:GetAsync("u_" .. jogador.UserId)
+	end)
+	if ok and type(valor) == "number" then
+		return valor
+	end
+	if not ok and not avisouBanco then
+		avisouBanco = true
+		warn("[Trilha Sem Fim] O recorde só fica salvo depois de publicar o jogo e ligar o acesso às APIs.")
+	end
+	return 0
+end
+
+local function salvarRecorde(jogador, valor)
+	if not banco or valor <= 0 then
+		return
+	end
+	pcall(function()
+		banco:UpdateAsync("u_" .. jogador.UserId, function(antigo)
+			if type(antigo) == "number" and antigo >= valor then
+				return nil
+			end
+			return valor
+		end)
+	end)
+end
+
+-- Bike que os OUTROS jogadores veem (a sua você vê pelo guidão, em primeira pessoa) ---------
+local function montarBike(personagem, raiz, humanoide)
+	local velha = personagem:FindFirstChild("Bike")
+	if velha then
+		velha:Destroy()
+	end
+	local modelo = Instance.new("Model")
+	modelo.Name = "Bike"
+	local cf0 = raiz.CFrame
+	-- tudo em proporção ao tamanho da perna (cada avatar tem um tamanho)
+	local perna = math.max(humanoide.HipHeight, 1)
+	local chao = -(humanoide.HipHeight + raiz.Size.Y / 2) -- altura do chão em relação à raiz
+	local r = math.clamp(perna * 0.42, 0.7, 1.5) -- raio das rodas
+
+	local QUADRO = Color3.fromRGB(46, 48, 54)
+	local AZUL = Color3.fromRGB(40, 96, 210)
+	local PNEU = Color3.fromRGB(20, 20, 20)
+
+	local function parte(tamanho, deslocamento, cor, forma)
+		local p = Instance.new("Part")
+		if forma then
+			p.Shape = forma
+		end
+		p.Size = tamanho
+		p.CFrame = cf0 * deslocamento
+		p.Color = cor
+		p.Material = Enum.Material.SmoothPlastic
+		p.CanCollide = false
+		p.CanTouch = false
+		p.CanQuery = false
+		p.Massless = true
+		p.Anchored = false
+		local solda = Instance.new("WeldConstraint")
+		solda.Part0 = raiz
+		solda.Part1 = p
+		solda.Parent = p
+		p.Parent = modelo
+		return p
+	end
+	local function barra(a, b, espessura, cor)
+		local meio = (a + b) / 2
+		return parte(Vector3.new(espessura, espessura, (b - a).Magnitude), CFrame.lookAt(meio, b), cor)
+	end
+
+	-- a frente da raiz é -Z
+	local CIMA = Vector3.new(0, 1, 0)
+	local traseira = Vector3.new(0, chao + r, perna * 0.62)
+	local dianteira = Vector3.new(0, chao + r, -perna * 0.68)
+	local pedivela = Vector3.new(0, chao + perna * 0.24, -perna * 0.04)
+	local selim = Vector3.new(0, chao + perna * 1.02, perna * 0.26)
+	local direcao = Vector3.new(0, chao + perna * 0.98, -perna * 0.47) -- topo do garfo
+	local guidao = Vector3.new(0, chao + perna * 1.2, -perna * 0.52)
+	local meioGuidao = perna * 0.42
+
+	parte(Vector3.new(0.22, 2 * r, 2 * r), CFrame.new(traseira), PNEU, Enum.PartType.Cylinder)
+	parte(Vector3.new(0.22, 2 * r, 2 * r), CFrame.new(dianteira), PNEU, Enum.PartType.Cylinder)
+	barra(direcao, pedivela, 0.2, QUADRO)
+	barra(direcao + CIMA * 0.1, selim - CIMA * 0.25, 0.17, QUADRO)
+	barra(pedivela, selim - CIMA * 0.05, 0.18, QUADRO)
+	barra(pedivela, traseira, 0.13, QUADRO)
+	barra(selim - CIMA * 0.35, traseira, 0.12, QUADRO)
+	barra(direcao, guidao, 0.16, QUADRO)
+	barra(direcao, dianteira, 0.18, AZUL) -- o garfo azul do vídeo
+	parte(Vector3.new(0.4, 0.14, 0.9), CFrame.new(selim + CIMA * 0.05), PNEU)
+	parte(Vector3.new(2 * meioGuidao + 0.3, 0.12, 0.12), CFrame.new(guidao), QUADRO, Enum.PartType.Cylinder)
+	parte(Vector3.new(0.12, 0.55, 0.55), CFrame.new(pedivela), QUADRO, Enum.PartType.Cylinder)
+	for _, lado in ipairs({ -1, 1 }) do
+		parte(Vector3.new(0.4, 0.16, 0.16), CFrame.new(guidao + Vector3.new(lado * meioGuidao, 0, 0)), PNEU, Enum.PartType.Cylinder)
+	end
+
+	-- onde ficam as mãos e os pés (cada jogador usa isso para desenhar a pose de quem pedala)
+	modelo:SetAttribute("Pedivela", pedivela)
+	modelo:SetAttribute("RaioPedal", perna * 0.17)
+	modelo:SetAttribute("PunhoE", guidao + Vector3.new(-meioGuidao, 0, 0))
+	modelo:SetAttribute("PunhoD", guidao + Vector3.new(meioGuidao, 0, 0))
+	modelo.Parent = personagem
+end
+
+-- Jogadores ----------------------------------------------------------------------------------
+local estados = {} -- [Player] = { recorde = IntValue, distancia = IntValue, melhorZ, pego, monstro }
+
+local function metros(z)
+	return math.floor(math.max(0, z) * Config.STUD_EM_METROS)
+end
+
+local function nascer(jogador)
+	if jogador.Parent == Players then
+		jogador:LoadCharacter()
+	end
+end
+
+local function aoPegar(jogador)
+	local st = estados[jogador]
+	if not st or st.pego then
+		return
+	end
+	st.pego = true
+	local raiz = jogador.Character and jogador.Character:FindFirstChild("HumanoidRootPart")
+	if raiz then
+		raiz.Anchored = true
+	end
+	task.spawn(salvarRecorde, jogador, st.recorde.Value)
+	task.delay(4.4, nascer, jogador)
+end
+
+local function aoNascer(jogador, personagem)
+	local st = estados[jogador]
+	if not st then
+		return
+	end
+	if st.monstro then
+		st.monstro:destruir()
+	end
+	st.pego = false
+	st.melhorZ = 0
+	st.distancia.Value = 0
+
+	local humanoide = personagem:WaitForChild("Humanoid")
+	local raiz = personagem:WaitForChild("HumanoidRootPart")
+	humanoide.UseJumpPower = false
+	humanoide.JumpHeight = Config.PULO
+	humanoide.AutoRotate = true
+
+	local function grupo(d)
+		if d:IsA("BasePart") then
+			d.CollisionGroup = "Ciclistas"
+		end
+	end
+	for _, d in ipairs(personagem:GetDescendants()) do
+		grupo(d)
+	end
+	personagem.DescendantAdded:Connect(grupo)
+
+	montarBike(personagem, raiz, humanoide)
+	local monstro = Monstro.novo(jogador, evento, aoPegar)
+	st.monstro = monstro
+
+	humanoide.Died:Connect(function()
+		monstro:destruir()
+		if jogador.Character == personagem and not st.pego then
+			task.delay(2.5, nascer, jogador)
+		end
+	end)
+end
+
+local function aoEntrar(jogador)
+	local placar = Instance.new("Folder")
+	placar.Name = "leaderstats"
+	local recorde = Instance.new("IntValue")
+	recorde.Name = "Recorde"
+	recorde.Parent = placar
+	local distancia = Instance.new("IntValue")
+	distancia.Name = "Distância"
+	distancia.Parent = placar
+	placar.Parent = jogador
+
+	estados[jogador] = { recorde = recorde, distancia = distancia, melhorZ = 0, pego = false }
+	jogador.CharacterAdded:Connect(function(personagem)
+		aoNascer(jogador, personagem)
+	end)
+	task.spawn(function()
+		local salvo = carregarRecorde(jogador)
+		if salvo > recorde.Value then
+			recorde.Value = salvo
+		end
+	end)
+
+	-- espera a largada ficar pronta antes de nascer
+	local t0 = os.clock()
+	while not Construtor.pronto(0) and os.clock() - t0 < 15 do
+		task.wait(0.1)
+	end
+	nascer(jogador)
+end
+
+Players.PlayerRemoving:Connect(function(jogador)
+	local st = estados[jogador]
+	if st then
+		if st.monstro then
+			st.monstro:destruir()
+		end
+		salvarRecorde(jogador, st.recorde.Value)
+	end
+	estados[jogador] = nil
+	for _, m in pairs(Monstro.porNome) do
+		m.vistoPor[jogador] = nil
+	end
+end)
+
+game:BindToClose(function()
+	for jogador, st in pairs(estados) do
+		salvarRecorde(jogador, st.recorde.Value)
+	end
+end)
+
+-- Quem está olhando para qual Mascarado (cada jogador avisa várias vezes por segundo)
+observar.OnServerEvent:Connect(function(jogador, lista)
+	if type(lista) ~= "table" then
+		return
+	end
+	local agora = os.clock()
+	for k, nome in ipairs(lista) do
+		if k > 16 then
+			break
+		end
+		if type(nome) == "string" then
+			local m = Monstro.porNome[nome]
+			if m then
+				m.vistoPor[jogador] = agora
+			end
+		end
+	end
+end)
+
+-- Mapa: monta os pedaços perto dos jogadores e apaga os de trás -----------------------------
+local function pedacosPerto(atras, frente)
+	local precisa = {}
+	for i = -1, 2 do
+		precisa[i] = true
+	end
+	for _, jogador in ipairs(Players:GetPlayers()) do
+		local raiz = jogador.Character and jogador.Character:FindFirstChild("HumanoidRootPart")
+		if raiz then
+			local c = math.floor(raiz.Position.Z / Mundo.CHUNK)
+			for i = math.max(-1, c - atras), c + frente do
+				precisa[i] = true
+			end
+		end
+	end
+	return precisa
+end
+
+Construtor.criar(0)
+task.spawn(function()
+	while true do
+		local faltando = {}
+		for i in pairs(pedacosPerto(1, 3)) do
+			if not Construtor.existe(i) then
+				table.insert(faltando, i)
+			end
+		end
+		table.sort(faltando)
+		for _, i in ipairs(faltando) do
+			Construtor.criar(i)
+		end
+		local manter = pedacosPerto(2, 5)
+		for _, i in ipairs(Construtor.lista()) do
+			if not manter[i] then
+				Construtor.remover(i)
+			end
+		end
+		task.wait(0.25)
+	end
+end)
+
+Players.PlayerAdded:Connect(aoEntrar)
+for _, jogador in ipairs(Players:GetPlayers()) do
+	task.spawn(aoEntrar, jogador)
+end
+
+-- A cada quadro: o Mascarado de cada um anda (ou não) ---------------------------------------
+RunService.Heartbeat:Connect(function(dt)
+	for jogador, st in pairs(estados) do
+		local personagem = jogador.Character
+		local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
+		if raiz and st.monstro and not st.pego then
+			local v = raiz.AssemblyLinearVelocity
+			st.monstro:atualizar(dt, raiz, Vector3.new(v.X, 0, v.Z).Magnitude)
+			if raiz.Position.Z > st.melhorZ then
+				st.melhorZ = raiz.Position.Z
+			end
+			if raiz.Position.Y < Mundo.Y_MIN - 40 then
+				local humanoide = personagem:FindFirstChildOfClass("Humanoid")
+				if humanoide and humanoide.Health > 0 then
+					humanoide.Health = 0
+				end
+			end
+		end
+	end
+end)
+
+-- Placar (4 vezes por segundo)
+task.spawn(function()
+	while true do
+		for _, st in pairs(estados) do
+			local m = metros(st.melhorZ)
+			st.distancia.Value = m
+			if m > st.recorde.Value then
+				st.recorde.Value = m
+			end
+		end
+		task.wait(0.25)
+	end
+end)
+]]></ProtectedString>
+			</Properties>
+		</Item>
+	</Item>
+	<Item class="StarterPlayer" referent="RBXA6000D550752BC8FB70B185E462C4228">
+		<Properties>
+			<string name="Name">StarterPlayer</string>
+			<bool name="AutoJumpEnabled">false</bool>
+			<bool name="EnableMouseLockOption">false</bool>
+			<token name="GameSettingsAvatar">1</token>
+		</Properties>
+		<Item class="StarterPlayerScripts" referent="RBXACCF8971097C79FFE9B323BBF05B9C60">
+			<Properties>
+				<string name="Name">StarterPlayerScripts</string>
+			</Properties>
+			<Item class="ModuleScript" referent="RBX45B7DF8CBC57D893F7630232742C6436">
+				<Properties>
+					<string name="Name">Ambiente</string>
+					<ProtectedString name="Source"><![CDATA[--[[
+	AMBIENTE — a luz de cada nível, os sons, os vultos da fase calma e a pose
+	de quem está pedalando (você vê os outros jogadores em cima da bike).
+]]
+
+local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
+local Workspace = game:GetService("Workspace")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local Mundo = require(ReplicatedStorage:WaitForChild("Mundo"))
+local Figura = require(ReplicatedStorage:WaitForChild("Figura"))
+local Susto = require(script.Parent:WaitForChild("Susto"))
+
+local Ambiente = {}
+Ambiente.__index = Ambiente
+
+-- Luz de cada nível. O jogo vai misturando uma na outra perto da troca de nível.
+local LUZES = {
+	{ -- Nível 0: tarde tranquila (como no vídeo)
+		hora = 14.5, brilho = 2.6, exposicao = 0,
+		ambiente = Color3.fromRGB(120, 120, 118), ambienteFora = Color3.fromRGB(150, 150, 148),
+		densidade = 0.32, neblina = 1.6, brilhoSol = 0.15,
+		corNevoa = Color3.fromRGB(240, 240, 235), corFundo = Color3.fromRGB(220, 225, 230),
+		saturacao = 0.05, contraste = 0.04, tinta = Color3.fromRGB(255, 255, 255),
+		farol = 0, zumbido = 1,
+	},
+	{ -- Nível 1: entardecer
+		hora = 17.4, brilho = 1.7, exposicao = -0.1,
+		ambiente = Color3.fromRGB(110, 96, 90), ambienteFora = Color3.fromRGB(130, 110, 100),
+		densidade = 0.4, neblina = 2.1, brilhoSol = 0.4,
+		corNevoa = Color3.fromRGB(250, 205, 165), corFundo = Color3.fromRGB(150, 110, 110),
+		saturacao = 0, contraste = 0.08, tinta = Color3.fromRGB(255, 238, 222),
+		farol = 0.6, zumbido = 0.8,
+	},
+	{ -- Nível 2: apagão (a luz acaba; só o farol da bike)
+		hora = 24.6, brilho = 0.3, exposicao = -0.3,
+		ambiente = Color3.fromRGB(16, 16, 20), ambienteFora = Color3.fromRGB(24, 24, 30),
+		densidade = 0.52, neblina = 1.2, brilhoSol = 0,
+		corNevoa = Color3.fromRGB(26, 26, 32), corFundo = Color3.fromRGB(12, 12, 16),
+		saturacao = -0.45, contraste = 0.14, tinta = Color3.fromRGB(205, 215, 235),
+		farol = 3.2, zumbido = 0,
+	},
+}
+
+local function misturar(a, b, t)
+	local r = {}
+	for nome, va in pairs(a) do
+		local vb = b[nome]
+		if typeof(va) == "Color3" then
+			r[nome] = va:Lerp(vb, t)
+		else
+			r[nome] = va + (vb - va) * t
+		end
+	end
+	return r
+end
+
+local function luzEm(z)
+	local atual = LUZES[1]
+	for k = 2, #Config.NIVEIS do
+		local inicio = Config.NIVEIS[k].inicio
+		local t = math.clamp((z - (inicio - 260)) / 520, 0, 1)
+		if t <= 0 then
+			break
+		end
+		t = t * t * (3 - 2 * t)
+		atual = misturar(atual, LUZES[math.min(k, #LUZES)], t)
+	end
+	return atual
+end
+
+-- Sons ----------------------------------------------------------------------------------
+-- Usados quando Config.SONS está vazio (sons que já vêm com o Roblox).
+local IMPROVISO = {
+	ambiente = { id = "rbxasset://sounds/action_falling.mp3", velocidade = 0.55, volume = 0.12 },
+	vento = { id = "rbxasset://sounds/action_falling.mp3", velocidade = 1, volume = 0.45 },
+	coracao = { id = "rbxasset://sounds/action_jump_land.mp3", velocidade = 0.5, volume = 0.7 },
+	aparicao = { id = "rbxasset://sounds/impact_water.mp3", velocidade = 0.32, volume = 0.9 },
+	grito = { id = "rbxasset://sounds/uuhhh.mp3", velocidade = 0.6, volume = 1 },
+	queda = { id = "rbxasset://sounds/action_jump_land.mp3", velocidade = 0.8, volume = 1 },
+}
+local VOLUME_PROPRIO = { ambiente = 0.35, vento = 0.4, perseguicao = 0.6, coracao = 0.8, aparicao = 0.8, grito = 1, queda = 0.8 }
+
+local function criarSom(nome, emLoop)
+	local proprio = Config.SONS[nome]
+	local s = Instance.new("Sound")
+	s.Name = "Trilha_" .. nome
+	if proprio and proprio ~= "" then
+		s.SoundId = proprio
+		s.Volume = VOLUME_PROPRIO[nome] or 0.7
+	else
+		local p = IMPROVISO[nome]
+		if not p then
+			return nil
+		end
+		s.SoundId = p.id
+		s.PlaybackSpeed = p.velocidade
+		s.Volume = p.volume
+	end
+	s.Looped = emLoop
+	s.Parent = SoundService
+	return s
+end
+
+-- Pose de quem pedala (só os outros: o seu corpo fica invisível para você) --------------------
+local function lerJuntas(personagem)
+	local function motor(parte, nome)
+		local p = personagem:FindFirstChild(parte)
+		local m = p and p:FindFirstChild(nome)
+		if m and m:IsA("Motor6D") then
+			return m
+		end
+		return nil
+	end
+	local j = {
+		raiz = motor("LowerTorso", "Root"),
+		cintura = motor("UpperTorso", "Waist"),
+		pescoco = motor("Head", "Neck"),
+		ombro = { motor("LeftUpperArm", "LeftShoulder"), motor("RightUpperArm", "RightShoulder") },
+		cotovelo = { motor("LeftLowerArm", "LeftElbow"), motor("RightLowerArm", "RightElbow") },
+		pulso = { motor("LeftHand", "LeftWrist"), motor("RightHand", "RightWrist") },
+		quadril = { motor("LeftUpperLeg", "LeftHip"), motor("RightUpperLeg", "RightHip") },
+		joelho = { motor("LeftLowerLeg", "LeftKnee"), motor("RightLowerLeg", "RightKnee") },
+		tornozelo = { motor("LeftFoot", "LeftAnkle"), motor("RightFoot", "RightAnkle") },
+	}
+	if not (j.raiz and j.cintura) then
+		return nil -- não é R15
+	end
+	for _, par in ipairs({ j.ombro, j.cotovelo, j.pulso, j.quadril, j.joelho, j.tornozelo }) do
+		if not (par[1] and par[2]) then
+			return nil
+		end
+	end
+	j.braco, j.perna = {}, {}
+	for k = 1, 2 do
+		j.braco[k] = {
+			(j.ombro[k].C1.Position - j.cotovelo[k].C0.Position).Magnitude,
+			(j.cotovelo[k].C1.Position - j.pulso[k].C0.Position).Magnitude + 0.25,
+		}
+		j.perna[k] = {
+			(j.quadril[k].C1.Position - j.joelho[k].C0.Position).Magnitude,
+			(j.joelho[k].C1.Position - j.tornozelo[k].C0.Position).Magnitude,
+		}
+	end
+	j.giro = math.random() * math.pi * 2
+	j.inclina = 0
+	return j
+end
+
+-- Dois ossos (ombro-cotovelo-mão ou quadril-joelho-pé) até um alvo no plano da junta.
+local function doisOssos(l1, l2, y, z)
+	local d = math.sqrt(y * y + z * z)
+	d = math.clamp(d, math.abs(l1 - l2) + 0.05, l1 + l2 - 0.01)
+	local fi = math.atan2(-z, -y)
+	local a = math.acos(math.clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1))
+	local b = math.acos(math.clamp((l1 * l1 + l2 * l2 - d * d) / (2 * l1 * l2), -1, 1))
+	return fi, a, math.pi - b
+end
+
+local function posar(personagem, j, dt)
+	local raiz = personagem:FindFirstChild("HumanoidRootPart")
+	local bike = personagem:FindFirstChild("Bike")
+	if not raiz or not bike then
+		return
+	end
+	local pedivela = bike:GetAttribute("Pedivela")
+	if not pedivela then
+		return
+	end
+	local cf = raiz.CFrame
+	local vel = raiz.AssemblyLinearVelocity
+	local v = Vector3.new(vel.X, 0, vel.Z).Magnitude
+	j.giro = j.giro + math.min(v * 0.22, 11) * dt
+	local alvoInclina = math.clamp(raiz.AssemblyAngularVelocity.Y * 0.12, -0.3, 0.3)
+	j.inclina = j.inclina + (alvoInclina - j.inclina) * math.min(1, dt * 5)
+
+	j.raiz.Transform = CFrame.Angles(-0.12, 0, j.inclina)
+	j.cintura.Transform = CFrame.Angles(-0.38, 0, 0)
+	if j.pescoco then
+		j.pescoco.Transform = CFrame.Angles(0.42, 0, 0)
+	end
+
+	local raio = bike:GetAttribute("RaioPedal") or 0.35
+	local punhos = { bike:GetAttribute("PunhoE"), bike:GetAttribute("PunhoD") }
+	local centro = cf * pedivela
+	for k = 1, 2 do
+		-- mãos no guidão
+		local ombro = j.ombro[k]
+		if punhos[k] and ombro.Part0 then
+			local rel = (ombro.Part0.CFrame * ombro.C0):PointToObjectSpace(cf * punhos[k])
+			local fi, a, dobra = doisOssos(j.braco[k][1], j.braco[k][2], rel.Y, rel.Z)
+			ombro.Transform = CFrame.Angles(fi - a, 0, 0)
+			j.cotovelo[k].Transform = CFrame.Angles(dobra, 0, 0)
+		end
+		-- pés nos pedais (um de cada lado do pedivela)
+		local quadril = j.quadril[k]
+		if quadril.Part0 then
+			local ang = j.giro + ((k == 2) and math.pi or 0)
+			local pedal = centro + cf:VectorToWorldSpace(Vector3.new(0, raio * math.cos(ang) + 0.18, -raio * math.sin(ang)))
+			local rel = (quadril.Part0.CFrame * quadril.C0):PointToObjectSpace(pedal)
+			local fi, a, dobra = doisOssos(j.perna[k][1], j.perna[k][2], rel.Y, rel.Z)
+			quadril.Transform = CFrame.Angles(fi + a, 0, 0)
+			j.joelho[k].Transform = CFrame.Angles(-dobra, 0, 0)
+		end
+	end
+end
+
+-- Objeto principal -----------------------------------------------------------------------
+function Ambiente.novo(camera)
+	local self = setmetatable({}, Ambiente)
+	self.camera = camera
+	self.atmosfera = Lighting:FindFirstChildOfClass("Atmosphere")
+	self.cor = Lighting:FindFirstChildOfClass("ColorCorrectionEffect")
+	self.sons = {}
+	for _, nome in ipairs({ "ambiente", "vento", "perseguicao" }) do
+		self.sons[nome] = criarSom(nome, true)
+	end
+	for _, nome in ipairs({ "coracao", "aparicao", "grito", "queda" }) do
+		self.sons[nome] = criarSom(nome, false)
+	end
+	self.base = {}
+	for nome, s in pairs(self.sons) do
+		self.base[nome] = s.Volume
+	end
+	if self.sons.ambiente then
+		self.sons.ambiente:Play()
+	end
+	if self.sons.vento then
+		self.sons.vento.Volume = 0
+		self.sons.vento:Play()
+	end
+	if self.sons.perseguicao then
+		self.sons.perseguicao.Volume = 0
+	end
+	self.proximoCoracao = 0
+	self.volumeCaca = 0
+
+	-- vultos da fase calma
+	self.vulto = nil
+	self.proximoVulto = 18 + math.random() * 14
+	self.contagemVultos = 0
+
+	-- pose dos outros ciclistas, antes da física de cada quadro
+	self.juntas = {}
+	RunService.Stepped:Connect(function(_, dt)
+		self:posarTodos(dt)
+	end)
+	return self
+end
+
+-- Toca um som curto (pode tocar vários ao mesmo tempo).
+function Ambiente:tocar(nome, volume)
+	local base = self.sons[nome]
+	if not base then
+		return
+	end
+	local s = base:Clone()
+	s.Looped = false
+	s.Volume = self.base[nome] * (volume or 1)
+	s.Parent = SoundService
+	s:Play()
+	s.Ended:Connect(function()
+		s:Destroy()
+	end)
+	task.delay(15, function()
+		if s.Parent then
+			s:Destroy()
+		end
+	end)
+end
+
+function Ambiente:novaCorrida()
+	self.contagemVultos = 0
+	self.proximoVulto = 18 + math.random() * 14
+	self:tirarVulto()
+end
+
+function Ambiente:posarTodos(dt)
+	local eu = Players.LocalPlayer
+	local agora = os.clock()
+	local vivos = {}
+	for _, jogador in ipairs(Players:GetPlayers()) do
+		local personagem = jogador.Character
+		if jogador ~= eu and personagem then
+			vivos[personagem] = true
+			local j = self.juntas[personagem]
+			if j == nil or (j.falta and agora > j.falta) then
+				-- o corpo pode ainda estar chegando pela rede: tenta de novo daqui a pouco
+				j = lerJuntas(personagem) or { falta = agora + 0.5 }
+				self.juntas[personagem] = j
+			end
+			if not j.falta then
+				posar(personagem, j, dt)
+			end
+		end
+	end
+	for personagem in pairs(self.juntas) do
+		if not vivos[personagem] then
+			self.juntas[personagem] = nil
+		end
+	end
+end
+
+-- Vultos: na fase calma, ele aparece rapidinho de longe (só na sua tela)
+-- e some quando você desvia o olhar.
+function Ambiente:tirarVulto()
+	if self.vulto then
+		self.vulto.modelo.Parent = nil
+		self.vulto = nil
+	end
+end
+
+function Ambiente:lugarDoVulto(pos)
+	local alvoZ = pos.Z + 130 + math.random() * 70
+	local gz = math.floor(alvoZ / Mundo.GRADE + 0.5)
+	local colunas = {}
+	for gx = -Mundo.COLUNAS, Mundo.COLUNAS do
+		if Mundo.temColuna(gx, gz) then
+			local cx, cz = gx * Mundo.GRADE, gz * Mundo.GRADE
+			local d = Mundo.distTrilha(cx, cz)
+			if d > 22 and d < 120 then
+				table.insert(colunas, Vector3.new(cx, 0, cz))
+			end
+		end
+	end
+	if #colunas > 0 then
+		-- espiando de trás de uma coluna
+		local c = colunas[math.random(1, #colunas)]
+		local olhar = Vector3.new(c.X - pos.X, 0, c.Z - pos.Z).Unit
+		local lado = Vector3.new(-olhar.Z, 0, olhar.X) * ((math.random() < 0.5) and -1 or 1)
+		return c + lado * (Mundo.RAIO_COLUNA + 1.4) + olhar * 1.5
+	end
+	local x = Mundo.trilhaX(alvoZ) + ((math.random() < 0.5) and -1 or 1) * (40 + math.random() * 40)
+	x = math.clamp(x, -Mundo.BORDA + 20, Mundo.BORDA - 20)
+	return Vector3.new(x, 0, alvoZ)
+end
+
+function Ambiente:vultos(dt, fase, pos)
+	local v = self.vulto
+	if v then
+		v.tempo = v.tempo + dt
+		local alvo = v.pos + Vector3.new(0, Config.ALTURA_MONSTRO * 0.6, 0)
+		if Susto.pontoVisivel(self.camera, alvo) then
+			v.visto = v.visto + dt
+			v.fora = 0
+		else
+			v.fora = v.fora + dt
+		end
+		local longe = Vector3.new(v.pos.X - pos.X, 0, v.pos.Z - pos.Z).Magnitude
+		if (v.visto > 0.5 and v.fora > 0.25) or longe < 55 or v.tempo > 16 or fase ~= "calma" then
+			self:tirarVulto()
+			self.proximoVulto = 25 + math.random() * 25
+		end
+		return
+	end
+	if fase ~= "calma" or pos.Z < 450 or self.contagemVultos >= 3 then
+		return
+	end
+	self.proximoVulto = self.proximoVulto - dt
+	if self.proximoVulto > 0 then
+		return
+	end
+	local lugar = self:lugarDoVulto(pos)
+	local y = Mundo.altura(lugar.X, lugar.Z)
+	local p = Vector3.new(lugar.X, y, lugar.Z)
+	if not self.modeloVulto then
+		self.modeloVulto = Figura.criar(true)
+		self.modeloVulto.Name = "Vulto"
+	end
+	self.modeloVulto:PivotTo(CFrame.lookAt(p, Vector3.new(pos.X, y, pos.Z)))
+	self.modeloVulto.Parent = Workspace
+	self.vulto = { modelo = self.modeloVulto, pos = p, tempo = 0, visto = 0, fora = 0 }
+	self.contagemVultos = self.contagemVultos + 1
+end
+
+-- Chamado a cada quadro. d = { z, velocidade, fase, perigo, farol }
+function Ambiente:atualizar(dt, d)
+	local L = luzEm(d.z)
+	Lighting.ClockTime = L.hora % 24
+	Lighting.Brightness = L.brilho
+	Lighting.ExposureCompensation = L.exposicao
+	Lighting.Ambient = L.ambiente
+	Lighting.OutdoorAmbient = L.ambienteFora
+	local atm = self.atmosfera
+	if atm then
+		atm.Density = L.densidade
+		atm.Haze = L.neblina
+		atm.Glare = L.brilhoSol
+		atm.Color = L.corNevoa
+		atm.Decay = L.corFundo
+	end
+	local cc = self.cor
+	if cc then
+		cc.Saturation = L.saturacao
+		cc.Contrast = L.contraste
+		cc.TintColor = L.tinta
+	end
+	if d.farol then
+		d.farol.Brightness = L.farol
+	end
+
+	-- zumbido do salão (some no apagão) e vento da velocidade
+	local s = self.sons
+	if s.ambiente then
+		s.ambiente.Volume = self.base.ambiente * L.zumbido
+	end
+	if s.vento then
+		local k = math.clamp(d.velocidade / 50, 0, 1)
+		s.vento.Volume = self.base.vento * k
+		if Config.SONS.vento == "" then
+			s.vento.PlaybackSpeed = 0.8 + k * 0.5
+		end
+	end
+
+	-- música da caçada (se você colocou uma)
+	if s.perseguicao then
+		local alvo = (d.fase == "cacada") and (0.3 + 0.7 * d.perigo) or 0
+		self.volumeCaca = self.volumeCaca + (alvo - self.volumeCaca) * math.min(1, dt * 2)
+		s.perseguicao.Volume = self.base.perseguicao * self.volumeCaca
+		if self.volumeCaca > 0.02 and not s.perseguicao.IsPlaying then
+			s.perseguicao:Play()
+		elseif self.volumeCaca <= 0.02 and s.perseguicao.IsPlaying then
+			s.perseguicao:Stop()
+		end
+	end
+
+	-- coração: mais rápido quanto mais perto ele está
+	if d.perigo > 0.05 then
+		self.proximoCoracao = self.proximoCoracao - dt
+		if self.proximoCoracao <= 0 then
+			self.proximoCoracao = 1.05 - 0.6 * d.perigo
+			local volume = 0.35 + 0.65 * d.perigo
+			self:tocar("coracao", volume)
+			if Config.SONS.coracao == "" then
+				task.delay(0.2, function()
+					self:tocar("coracao", volume * 0.6)
+				end)
+			end
+		end
+	else
+		self.proximoCoracao = 0
+	end
+
+	self:vultos(dt, d.fase, d.pos)
+end
+
+return Ambiente
+]]></ProtectedString>
+				</Properties>
+			</Item>
+			<Item class="ModuleScript" referent="RBX4C70963000B7FE85F706391FC12C511B">
+				<Properties>
+					<string name="Name">Bicicleta</string>
+					<ProtectedString name="Source"><![CDATA[--[[
+	BICICLETA — controle da bike, câmera em primeira pessoa (como no vídeo)
+	e o guidão com as mangas laranja na frente da câmera.
+
+	W/S (ou o analógico) pedala e freia, A/D vira, Espaço pula.
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local Mundo = require(ReplicatedStorage:WaitForChild("Mundo"))
+
+local Bicicleta = {}
+Bicicleta.__index = Bicicleta
+
+local PRETO = Color3.fromRGB(24, 24, 27)
+local CINZA = Color3.fromRGB(52, 52, 56)
+local LUVA = Color3.fromRGB(32, 32, 36)
+local LARANJA = Color3.fromRGB(226, 104, 36)
+local AZUL = Color3.fromRGB(40, 96, 210)
+local PNEU = Color3.fromRGB(28, 28, 28)
+
+-- Guidão em primeira pessoa: só existe no seu computador (fica dentro da câmera).
+local function criarGuidao(camera)
+	local modelo = Instance.new("Model")
+	modelo.Name = "GuidaoPOV"
+	local partes = {}
+	local CILINDRO = Enum.PartType.Cylinder
+
+	local function parte(tamanho, deslocamento, cor, material, forma)
+		local p = Instance.new("Part")
+		if forma then
+			p.Shape = forma
+		end
+		p.Size = tamanho
+		p.Color = cor
+		p.Material = material or Enum.Material.SmoothPlastic
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.CastShadow = false
+		p.TopSurface = Enum.SurfaceType.Smooth
+		p.BottomSurface = Enum.SurfaceType.Smooth
+		p.Parent = modelo
+		local item = { parte = p, off = deslocamento }
+		table.insert(partes, item)
+		return p, item
+	end
+
+	-- a frente é -Z; o centro do guidão fica em (0, 0, 0)
+	local guidao = parte(Vector3.new(3.8, 0.17, 0.17), CFrame.new(), PRETO, Enum.Material.Metal, CILINDRO)
+	parte(Vector3.new(0.3, 0.26, 0.75), CFrame.new(0, -0.12, -0.3), PRETO, Enum.Material.Metal)
+	parte(Vector3.new(0.95, 0.3, 0.3), CFrame.new(0, -0.55, -0.62) * CFrame.Angles(0, 0, math.pi / 2), PRETO, Enum.Material.Metal, CILINDRO)
+	parte(Vector3.new(1.15, 0.24, 0.36), CFrame.new(0, -0.95, -0.7), PRETO, Enum.Material.Metal)
+	parte(Vector3.new(0.4, 0.3, 0.32), CFrame.new(0, 0.16, -0.22), PRETO) -- farol
+	for _, lado in ipairs({ -1, 1 }) do
+		parte(Vector3.new(0.22, 2.3, 0.22), CFrame.new(lado * 0.5, -2.0, -1.03) * CFrame.Angles(0.3, 0, 0), PRETO, Enum.Material.Metal)
+		parte(Vector3.new(0.26, 0.45, 0.26), CFrame.new(lado * 0.5, -1.25, -0.8) * CFrame.Angles(0.3, 0, 0), AZUL, Enum.Material.Metal)
+		parte(Vector3.new(0.75, 0.3, 0.3), CFrame.new(lado * 1.55, 0, 0), CINZA, nil, CILINDRO) -- manopla
+		parte(Vector3.new(0.7, 0.08, 0.12), CFrame.new(lado * 1.1, 0.05, -0.3) * CFrame.Angles(0, lado * 0.25, 0), PRETO, Enum.Material.Metal) -- freio
+		parte(Vector3.new(0.62, 0.44, 0.58), CFrame.new(lado * 1.5, 0.12, 0.05), LUVA, Enum.Material.Fabric)
+		-- manga laranja: da luva até o cotovelo, que fica embaixo e perto da câmera
+		local punho = Vector3.new(lado * 1.6, -0.05, 0.25)
+		local cotovelo = Vector3.new(lado * 1.95, -0.95, 1.75)
+		parte(Vector3.new(0.58, 0.58, (cotovelo - punho).Magnitude + 0.3),
+			CFrame.lookAt((punho + cotovelo) / 2, cotovelo), LARANJA, Enum.Material.Fabric)
+	end
+	local _, roda = parte(Vector3.new(0.34, 2.7, 2.7), CFrame.new(0, -3.05, -1.35), PNEU, nil, CILINDRO)
+
+	local farol = Instance.new("SpotLight")
+	farol.Face = Enum.NormalId.Front
+	farol.Range = 90
+	farol.Angle = 60
+	farol.Brightness = 0
+	farol.Shadows = true
+	farol.Color = Color3.fromRGB(255, 244, 225)
+	farol.Parent = guidao
+
+	modelo.Parent = camera
+	return modelo, partes, roda, farol
+end
+
+function Bicicleta.novo(personagem, camera, controles)
+	local self = setmetatable({}, Bicicleta)
+	self.personagem = personagem
+	self.humanoide = personagem:WaitForChild("Humanoid")
+	self.raiz = personagem:WaitForChild("HumanoidRootPart")
+	self.camera = camera
+	self.controles = controles
+
+	local dx, dz = Mundo.direcaoTrilha(Mundo.LARGADA_Z)
+	self.direcao = math.atan2(dx, dz) -- frente = (sen, 0, cos)
+	self.velocidade = 0
+	self.curva = 0
+	self.inclinacao = 0
+	self.arfagem = 0
+	self.olharTras = 0
+	self.folego = Config.OLHAR_MAXIMO
+	self.cansado = false
+	self.atordoado = 0
+	self.tremor = 0
+	self.balanco = 0
+	self.travado = 0
+	self.vivo = 0
+	self.giroRoda = 0
+	self.ativo = false -- liga depois da introdução
+	self.aoBater = nil
+
+	self.modelo, self.partes, self.roda, self.farol = criarGuidao(camera)
+
+	-- o seu corpo some para você (os outros veem você pedalando)
+	self.ocultar = {}
+	local function marcar(d)
+		if d:IsA("BasePart") or d:IsA("Decal") then
+			table.insert(self.ocultar, d)
+		end
+	end
+	for _, d in ipairs(personagem:GetDescendants()) do
+		marcar(d)
+	end
+	self.conexao = personagem.DescendantAdded:Connect(marcar)
+
+	camera.CameraType = Enum.CameraType.Scriptable
+	return self
+end
+
+function Bicicleta:destruir()
+	if self.conexao then
+		self.conexao:Disconnect()
+		self.conexao = nil
+	end
+	if self.modelo then
+		self.modelo:Destroy()
+		self.modelo = nil
+	end
+end
+
+function Bicicleta:mostrarGuidao(sim)
+	if self.modelo then
+		self.modelo.Parent = sim and self.camera or nil
+	end
+end
+
+-- Chamado a cada quadro, depois dos controles padrão do Roblox.
+function Bicicleta:atualizar(dt, querOlhar)
+	if not self.raiz.Parent then
+		return
+	end
+	dt = math.min(dt, 0.1)
+	self.vivo = self.vivo + dt
+	local camera = self.camera
+	if camera.CameraType ~= Enum.CameraType.Scriptable then
+		camera.CameraType = Enum.CameraType.Scriptable
+	end
+
+	-- comandos (o vetor de movimento vem do teclado, do analógico ou do toque)
+	local mv = self.controles:GetMoveVector()
+	local acelerar, virar = -mv.Z, mv.X
+	self.atordoado = math.max(0, self.atordoado - dt)
+	if not self.ativo or self.atordoado > 0 then
+		acelerar = 0
+	end
+	if not self.ativo then
+		virar = 0
+	end
+
+	local pos = self.raiz.Position
+	local frente = Vector3.new(math.sin(self.direcao), 0, math.cos(self.direcao))
+	local naTrilha = Mundo.distTrilha(pos.X, pos.Z) < Mundo.LARGURA_TRILHA / 2 + 1.5
+	local hFrente = Mundo.altura(pos.X + frente.X * 4, pos.Z + frente.Z * 4)
+	local hTras = Mundo.altura(pos.X - frente.X * 4, pos.Z - frente.Z * 4)
+	local ladeira = (hFrente - hTras) / 8
+	local maxima = naTrilha and Config.VELOCIDADE_TRILHA or Config.VELOCIDADE_GRAMA
+	maxima = math.clamp(maxima - ladeira * Config.EFEITO_LADEIRA, 14, 62)
+
+	-- velocidade
+	local v = self.velocidade
+	if acelerar > 0.1 and v < maxima then
+		v = math.min(maxima, v + Config.ACELERACAO * acelerar * dt)
+	elseif acelerar < -0.1 then
+		v = math.max(0, v + Config.FREIO * acelerar * dt)
+	else
+		v = math.max(0, v - Config.PERDA_SEM_PEDALAR * dt)
+	end
+	if ladeira < -0.04 then
+		v = v + (-ladeira) * 26 * dt -- a descida embala
+	end
+	if v > maxima then
+		v = math.max(maxima, v - 22 * dt)
+	end
+	self.velocidade = v
+
+	-- direção (D vira para a direita)
+	local fracao = math.clamp(v / Config.VELOCIDADE_TRILHA, 0, 1)
+	local taxa = Config.CURVA_DEVAGAR + (Config.CURVA_RAPIDO - Config.CURVA_DEVAGAR) * fracao
+	if v <= 0.5 then
+		taxa = 1.2
+	end
+	self.curva = self.curva + (virar - self.curva) * math.min(1, dt * 8)
+	self.direcao = self.direcao - self.curva * taxa * dt
+	frente = Vector3.new(math.sin(self.direcao), 0, math.cos(self.direcao))
+
+	local humanoide = self.humanoide
+	humanoide.WalkSpeed = math.max(v, 0.01)
+	if v > 0.3 then
+		humanoide:Move(frente, false)
+	else
+		humanoide:Move(Vector3.zero, false)
+	end
+
+	-- bateu numa coluna ou casa?
+	local vel = self.raiz.AssemblyLinearVelocity
+	local real = Vector3.new(vel.X, 0, vel.Z).Magnitude
+	if self.ativo and v > 24 and real < v * 0.35 and self.vivo > 1.5 then
+		self.travado = self.travado + dt
+		if self.travado > 0.15 then
+			self.travado = 0
+			self.velocidade = 0
+			self.atordoado = 0.9
+			self.tremor = 1
+			if self.aoBater then
+				self.aoBater()
+			end
+		end
+	else
+		self.travado = 0
+	end
+
+	-- olhar para trás (cansa: dá para segurar só alguns segundos)
+	local pode = querOlhar and self.ativo and not self.cansado
+	if pode then
+		self.folego = self.folego - dt
+		if self.folego <= 0 then
+			self.folego = 0
+			self.cansado = true
+		end
+	else
+		self.folego = math.min(Config.OLHAR_MAXIMO, self.folego + Config.OLHAR_RECARGA * dt)
+		if self.cansado and self.folego >= Config.OLHAR_MAXIMO * 0.35 then
+			self.cansado = false
+		end
+	end
+	self.olharTras = self.olharTras + ((pode and 1 or 0) - self.olharTras) * math.min(1, dt * 9)
+
+	-- câmera na altura dos olhos, balançando com a trilha
+	self.balanco = self.balanco + dt * v * 0.3
+	local sobe = math.sin(self.balanco * 2) * 0.05 * fracao
+	local direita = Vector3.new(-frente.Z, 0, frente.X)
+	local t = self.olharTras
+	local olho = pos + Vector3.new(0, 2.1 + sobe, 0) - direita * (0.6 * t)
+	self.inclinacao = self.inclinacao + (-self.curva * 0.09 * fracao - self.inclinacao) * math.min(1, dt * 6)
+	self.arfagem = self.arfagem + (math.atan(ladeira) * 0.55 - self.arfagem) * math.min(1, dt * 5)
+
+	local guinada = self.direcao + t * math.pi
+	local olhar = Vector3.new(math.sin(guinada), 0, math.cos(guinada))
+	local cf = CFrame.lookAt(olho, olho + olhar)
+		* CFrame.Angles(self.arfagem * (1 - t) - 0.06 * t, 0, 0)
+		* CFrame.Angles(0, 0, self.inclinacao * (1 - t))
+	self.tremor = math.max(0, self.tremor - dt * 2.5)
+	if self.tremor > 0 then
+		local k = self.tremor
+		cf = cf * CFrame.Angles((math.random() - 0.5) * 0.06 * k, (math.random() - 0.5) * 0.06 * k, (math.random() - 0.5) * 0.04 * k)
+	end
+	camera.CFrame = cf
+	camera.Focus = cf -- assim o Roblox também entende que é primeira pessoa
+	camera.FieldOfView = camera.FieldOfView + ((72 + 14 * fracao) - camera.FieldOfView) * math.min(1, dt * 4)
+
+	-- guidão preso na bike (não na cabeça): some da vista quando você olha para trás
+	local olhoBike = pos + Vector3.new(0, 2.1 + sobe, 0)
+	local base = CFrame.lookAt(olhoBike, olhoBike + frente)
+		* CFrame.Angles(self.arfagem, 0, 0)
+		* CFrame.Angles(0, 0, self.inclinacao * 1.6)
+		* CFrame.new(0, -1.1 + sobe * 0.5, -1.75)
+		* CFrame.Angles(0, -self.curva * 0.12, 0)
+	for _, item in ipairs(self.partes) do
+		item.parte.CFrame = base * item.off
+	end
+	self.giroRoda = self.giroRoda - v * dt / 1.35
+	self.roda.parte.CFrame = base * self.roda.off * CFrame.Angles(self.giroRoda, 0, 0)
+
+	for _, d in ipairs(self.ocultar) do
+		d.LocalTransparencyModifier = 1
+	end
+end
+
+return Bicicleta
+]]></ProtectedString>
+				</Properties>
+			</Item>
+			<Item class="LocalScript" referent="RBX4DAE9286B45D90CD6F5A515B9A2AEFBF">
+				<Properties>
+					<string name="Name">Cliente</string>
+					<ProtectedString name="Source"><![CDATA[--[[
+	TRILHA SEM FIM — jogador
+	Liga a bike, a tela, os sons e o susto, e avisa o servidor quais
+	Mascarados você está vendo (quem está sendo visto não se mexe).
+]]
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local Mundo = require(ReplicatedStorage:WaitForChild("Mundo"))
+local Bicicleta = require(script.Parent:WaitForChild("Bicicleta"))
+local Interface = require(script.Parent:WaitForChild("Interface"))
+local Ambiente = require(script.Parent:WaitForChild("Ambiente"))
+local Susto = require(script.Parent:WaitForChild("Susto"))
+
+local jogador = Players.LocalPlayer
+local camera = Workspace.CurrentCamera
+local remotos = ReplicatedStorage:WaitForChild("Remotos")
+local evento = remotos:WaitForChild("Evento")
+local observar = remotos:WaitForChild("Observar")
+local controles = require(script.Parent:WaitForChild("PlayerModule")):GetControls()
+
+local ui = Interface.novo(jogador)
+local ambiente = Ambiente.novo(camera)
+
+local bike = nil
+local fase = "calma"
+local pego = false
+local primeiraVez = true
+local avisouCacada = false
+local dicasMostradas = 0
+local nivelAtual = 1
+local melhorZ = 0
+local nomeMeu = "Mascarado_" .. jogador.UserId
+
+local function metrosAte(z)
+	return math.floor(math.max(0, z) * Config.STUD_EM_METROS)
+end
+
+local function recordeSalvo()
+	local placar = jogador:FindFirstChild("leaderstats")
+	local r = placar and placar:FindFirstChild("Recorde")
+	return r and r.Value or 0
+end
+
+-- Olhar para trás: Q, botão direito do mouse, L2/B no controle, ou o botão 👀 no celular
+local segurando = {}
+local function botaoDeOlhar(entrada)
+	if entrada.UserInputType == Enum.UserInputType.MouseButton2 then
+		return "mouse"
+	end
+	local k = entrada.KeyCode
+	if k == Enum.KeyCode.Q or k == Enum.KeyCode.ButtonL2 or k == Enum.KeyCode.ButtonB then
+		return k.Name
+	end
+	return nil
+end
+
+UserInputService.InputBegan:Connect(function(entrada, processado)
+	local nome = botaoDeOlhar(entrada)
+	if nome and not processado then
+		segurando[nome] = true
+	end
+end)
+UserInputService.InputEnded:Connect(function(entrada)
+	local nome = botaoDeOlhar(entrada)
+	if nome then
+		segurando[nome] = nil
+	end
+end)
+UserInputService.WindowFocusReleased:Connect(function()
+	segurando = {}
+end)
+
+local function querOlhar()
+	return next(segurando) ~= nil or ui.olhandoToque
+end
+
+-- Cada vez que você nasce (na primeira vez, a legenda do vídeo) ---------------------------
+local function aoNascer(personagem)
+	pego = false
+	fase = "calma"
+	melhorZ = 0
+	Susto.limpar()
+	ambiente:novaCorrida()
+	if bike then
+		bike:destruir()
+		bike = nil
+	end
+	camera.FieldOfView = 72
+
+	local nova = Bicicleta.novo(personagem, camera, controles)
+	bike = nova
+	nova.aoBater = function()
+		ambiente:tocar("queda", 0.8)
+		ui:clarao(0.2, 0.25)
+	end
+	local humanoide = personagem:WaitForChild("Humanoid")
+	humanoide.Died:Connect(function()
+		if bike == nova and not pego then
+			nova.ativo = false
+			ui:mostrarHUD(false)
+			ui:cortina(0, 1.2)
+		end
+	end)
+
+	ui:mostrarHUD(false)
+	if primeiraVez then
+		primeiraVez = false
+		ui:intro()
+	else
+		ui:renascer()
+	end
+	if bike == nova and not pego then
+		nova.ativo = true
+		ui:mostrarHUD(true)
+		if dicasMostradas < 2 then
+			dicasMostradas = dicasMostradas + 1
+			ui:dicaControles()
+		end
+	end
+end
+
+jogador.CharacterAdded:Connect(aoNascer)
+if jogador.Character then
+	task.spawn(aoNascer, jogador.Character)
+end
+
+-- O que o servidor avisa sobre o seu Mascarado -------------------------------------------
+evento.OnClientEvent:Connect(function(tipo)
+	if tipo == "aparicao" then
+		fase = "aparicao"
+		ambiente:tocar("aparicao", 0.5)
+	elseif tipo == "sumiu" then
+		fase = "sumido"
+	elseif tipo == "cacada" then
+		fase = "cacada"
+		ambiente:tocar("aparicao", 0.9)
+		if not avisouCacada then
+			avisouCacada = true
+			ui:aviso("Tem alguém atrás de você.\nEle só se mexe quando ninguém está olhando: "
+				.. ui:comoOlhar() .. " para olhar para trás.", 7)
+		end
+	elseif tipo == "emboscada" then
+		ambiente:tocar("aparicao", 1)
+	elseif tipo == "pego" and not pego then
+		pego = true
+		fase = "pego"
+		if bike then
+			bike.ativo = false
+			bike:mostrarGuidao(false)
+		end
+		ui:mostrarHUD(false)
+		local metros = metrosAte(melhorZ)
+		Susto.tocar(camera, ambiente, ui, function()
+			ui:mostrarMorte(metros, math.max(recordeSalvo(), metros))
+		end)
+	end
+end)
+
+-- A cada quadro (logo depois dos controles do Roblox, para a bike mandar no movimento) ----
+local relogioVisao = 0
+RunService:BindToRenderStep("TrilhaSemFim", Enum.RenderPriority.Input.Value + 1, function(dt)
+	local personagem = jogador.Character
+	local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
+	if bike and raiz and not pego then
+		bike:atualizar(dt, querOlhar())
+	end
+	local pos = raiz and raiz.Position or camera.CFrame.Position
+	if raiz and not pego and pos.Z > melhorZ then
+		melhorZ = pos.Z
+	end
+
+	-- troca de nível
+	local n = Mundo.nivel(pos.Z, Config.NIVEIS)
+	if n ~= nivelAtual then
+		if n > nivelAtual and not pego then
+			ui:nivel(Config.NIVEIS[n].nome)
+		end
+		nivelAtual = n
+	end
+
+	-- quão perto o seu Mascarado está
+	local perigo = 0
+	local pasta = Workspace:FindFirstChild("Monstros")
+	local meu = pasta and pasta:FindFirstChild(nomeMeu)
+	if meu and meu.PrimaryPart and raiz then
+		local m = meu.PrimaryPart.Position
+		local d = Vector3.new(m.X - pos.X, 0, m.Z - pos.Z).Magnitude
+		if fase == "cacada" then
+			perigo = math.clamp(1 - (d - 12) / 150, 0, 1)
+		elseif fase == "aparicao" then
+			perigo = 0.12
+		end
+	end
+
+	local velocidade = bike and bike.velocidade or 0
+	ambiente:atualizar(dt, {
+		z = pos.Z,
+		pos = pos,
+		velocidade = velocidade,
+		fase = fase,
+		perigo = perigo,
+		farol = bike and bike.farol,
+	})
+	if bike then
+		ui:atualizar({
+			metros = metrosAte(melhorZ),
+			nivel = Config.NIVEIS[n].nome,
+			recorde = math.max(recordeSalvo(), metrosAte(melhorZ)),
+			kmh = math.floor(velocidade * Config.STUD_EM_METROS * 3.6 + 0.5),
+			folego = bike.folego / Config.OLHAR_MAXIMO,
+			cansado = bike.cansado,
+			olhando = bike.olharTras > 0.5,
+			perigo = perigo,
+		})
+	end
+
+	-- avisa o servidor quem você está vendo (umas 8 vezes por segundo)
+	relogioVisao = relogioVisao + dt
+	if relogioVisao >= 0.12 then
+		relogioVisao = 0
+		if not pego then
+			local alcance = Config.ALCANCE_VISAO[n] or Config.ALCANCE_VISAO[#Config.ALCANCE_VISAO]
+			local vistos = Susto.visiveis(camera, alcance)
+			if #vistos > 0 then
+				observar:FireServer(vistos)
+			end
+		end
+	end
+end)
+]]></ProtectedString>
+				</Properties>
+			</Item>
+			<Item class="ModuleScript" referent="RBX539B2A156897F08538B6188BA63F323E">
+				<Properties>
+					<string name="Name">Interface</string>
+					<ProtectedString name="Source"><![CDATA[--[[
+	INTERFACE — o que aparece na tela: distância, nível, fôlego para olhar
+	para trás, avisos, a introdução ("POV: você foi pedalar...") e a tela
+	de quando ele te pega.
+]]
+
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local Interface = {}
+Interface.__index = Interface
+
+local BRANCO = Color3.new(1, 1, 1)
+local PRETO = Color3.new(0, 0, 0)
+local VERMELHO = Color3.fromRGB(225, 72, 60)
+
+local function criar(classe, propriedades, pai)
+	local o = Instance.new(classe)
+	for nome, valor in pairs(propriedades) do
+		o[nome] = valor
+	end
+	o.Parent = pai
+	return o
+end
+
+local function texto(pai, propriedades)
+	local t = criar("TextLabel", {
+		BackgroundTransparency = 1,
+		TextColor3 = BRANCO,
+		TextStrokeColor3 = PRETO,
+		TextStrokeTransparency = 0.55,
+		Font = Enum.Font.GothamBold,
+		TextSize = 20,
+		Text = "",
+	}, pai)
+	for nome, valor in pairs(propriedades) do
+		t[nome] = valor
+	end
+	return t
+end
+
+local function animar(objeto, tempo, propriedades)
+	local tw = TweenService:Create(objeto, TweenInfo.new(tempo, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), propriedades)
+	tw:Play()
+	return tw
+end
+
+local function aparecerTexto(rotulo, tempo)
+	animar(rotulo, tempo or 0.5, { TextTransparency = 0, TextStrokeTransparency = 0.55 })
+end
+
+local function sumirTexto(rotulo, tempo)
+	animar(rotulo, tempo or 0.5, { TextTransparency = 1, TextStrokeTransparency = 1 })
+end
+
+function Interface.novo(jogador)
+	local self = setmetatable({}, Interface)
+	self.olhandoToque = false
+	self.ids = {}
+	self.cache = {}
+
+	local gui = criar("ScreenGui", {
+		Name = "TrilhaSemFim",
+		ResetOnSpawn = false,
+		IgnoreGuiInset = true,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+		DisplayOrder = 10,
+	}, jogador:WaitForChild("PlayerGui"))
+	self.gui = gui
+
+	-- vinheta: quatro faixas escuras nas bordas (escurecem quando ele chega perto)
+	self.faixas = {}
+	local function faixa(posicao, tamanho, giro)
+		local f = criar("Frame", {
+			BackgroundColor3 = PRETO,
+			BackgroundTransparency = 0.65,
+			BorderSizePixel = 0,
+			Position = posicao,
+			Size = tamanho,
+			ZIndex = 1,
+		}, gui)
+		criar("UIGradient", { Rotation = giro, Transparency = NumberSequence.new(0, 1) }, f)
+		table.insert(self.faixas, f)
+	end
+	faixa(UDim2.new(0, 0, 0, 0), UDim2.new(1, 0, 0.3, 0), 90)
+	faixa(UDim2.new(0, 0, 0.7, 0), UDim2.new(1, 0, 0.3, 0), 270)
+	faixa(UDim2.new(0, 0, 0, 0), UDim2.new(0.22, 0, 1, 0), 0)
+	faixa(UDim2.new(0.78, 0, 0, 0), UDim2.new(0.22, 0, 1, 0), 180)
+
+	-- placar
+	local hud = criar("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 2, Visible = false }, gui)
+	self.hud = hud
+	self.distancia = texto(hud, {
+		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 14),
+		Size = UDim2.fromOffset(320, 34), TextSize = 30, Text = "0 m",
+	})
+	self.nomeNivel = texto(hud, {
+		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 48),
+		Size = UDim2.fromOffset(420, 18), Font = Enum.Font.GothamMedium, TextSize = 14, TextTransparency = 0.2,
+	})
+	self.recorde = texto(hud, {
+		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 67),
+		Size = UDim2.fromOffset(420, 16), Font = Enum.Font.GothamMedium, TextSize = 12, TextTransparency = 0.35,
+	})
+	self.velocimetro = texto(hud, {
+		AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -16),
+		Size = UDim2.fromOffset(200, 26), TextSize = 22, Text = "0 km/h",
+	})
+
+	-- fôlego para olhar para trás
+	local barra = criar("Frame", {
+		AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -54),
+		Size = UDim2.fromOffset(220, 6), BackgroundColor3 = PRETO, BackgroundTransparency = 0.45,
+		BorderSizePixel = 0, Visible = false,
+	}, hud)
+	criar("UICorner", { CornerRadius = UDim.new(1, 0) }, barra)
+	self.folegoCheio = criar("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = BRANCO, BorderSizePixel = 0 }, barra)
+	criar("UICorner", { CornerRadius = UDim.new(1, 0) }, self.folegoCheio)
+	texto(barra, {
+		AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0, -3),
+		Size = UDim2.fromOffset(260, 15), Font = Enum.Font.GothamMedium, TextSize = 12,
+		Text = "fôlego para olhar para trás",
+	})
+	self.barra = barra
+
+	-- botão de olhar para trás (só no celular e no tablet)
+	if UserInputService.TouchEnabled then
+		local botao = criar("TextButton", {
+			Name = "OlharParaTras", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -28, 1, -175),
+			Size = UDim2.fromOffset(86, 86), BackgroundColor3 = PRETO, BackgroundTransparency = 0.45,
+			Text = "👀", TextSize = 38, TextColor3 = BRANCO, AutoButtonColor = false, ZIndex = 3,
+		}, hud)
+		criar("UICorner", { CornerRadius = UDim.new(1, 0) }, botao)
+		criar("UIStroke", { Color = BRANCO, Transparency = 0.6, Thickness = 2 }, botao)
+		botao.InputBegan:Connect(function(entrada)
+			local tipo = entrada.UserInputType
+			if tipo == Enum.UserInputType.Touch or tipo == Enum.UserInputType.MouseButton1 then
+				self.olhandoToque = true
+				self.toque = entrada
+			end
+		end)
+		local function soltar(entrada)
+			if entrada == self.toque or entrada.UserInputType == Enum.UserInputType.MouseButton1 then
+				self.olhandoToque = false
+				self.toque = nil
+			end
+		end
+		botao.InputEnded:Connect(soltar)
+		UserInputService.TouchEnded:Connect(soltar)
+	end
+
+	-- textos que aparecem e somem
+	self.avisoTexto = texto(gui, {
+		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.28),
+		Size = UDim2.new(0.8, 0, 0, 90), TextSize = 22, TextWrapped = true,
+		TextTransparency = 1, TextStrokeTransparency = 1, ZIndex = 4,
+	})
+	self.dicaTexto = texto(gui, {
+		AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -86),
+		Size = UDim2.new(0.9, 0, 0, 44), Font = Enum.Font.GothamMedium, TextSize = 16, TextWrapped = true,
+		TextTransparency = 1, TextStrokeTransparency = 1, ZIndex = 4,
+	})
+	self.tituloNivel = texto(gui, {
+		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42),
+		Size = UDim2.new(1, 0, 0, 56), Font = Enum.Font.SpecialElite, TextSize = 42,
+		TextTransparency = 1, TextStrokeTransparency = 1, ZIndex = 4,
+	})
+
+	-- clarão, cortina preta e legendas por cima dela
+	self.flash = criar("Frame", {
+		Size = UDim2.fromScale(1, 1), BackgroundColor3 = BRANCO, BackgroundTransparency = 1,
+		BorderSizePixel = 0, ZIndex = 8,
+	}, gui)
+	self.preto = criar("Frame", {
+		Size = UDim2.fromScale(1, 1), BackgroundColor3 = PRETO, BackgroundTransparency = 0,
+		BorderSizePixel = 0, ZIndex = 9,
+	}, gui)
+	self.legenda1 = texto(gui, {
+		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45),
+		Size = UDim2.new(0.9, 0, 0, 40), TextSize = 28, TextWrapped = true,
+		TextTransparency = 1, TextStrokeTransparency = 1, ZIndex = 10,
+	})
+	self.legenda2 = texto(gui, {
+		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.53),
+		Size = UDim2.new(0.9, 0, 0, 40), TextSize = 28, TextWrapped = true,
+		TextTransparency = 1, TextStrokeTransparency = 1, ZIndex = 10,
+	})
+
+	-- tela de quando ele te pega
+	local tela = criar("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, ZIndex = 10 }, gui)
+	self.telaMorte = tela
+	self.morteTitulo = texto(tela, {
+		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.4),
+		Size = UDim2.new(1, 0, 0, 60), Font = Enum.Font.SpecialElite, TextSize = 46, TextWrapped = true,
+		TextColor3 = Color3.fromRGB(235, 225, 215), Text = "VOCÊ NÃO ESTAVA SOZINHO",
+	})
+	self.morteInfo = texto(tela, {
+		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.new(1, 0, 0, 30), Font = Enum.Font.GothamMedium, TextSize = 20,
+	})
+	self.morteVolta = texto(tela, {
+		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.6),
+		Size = UDim2.new(1, 0, 0, 24), Font = Enum.Font.GothamMedium, TextSize = 16,
+		Text = "De novo na trilha...",
+	})
+
+	-- enquanto o servidor monta a largada
+	self.legenda1.Text = "carregando a trilha..."
+	self.legenda1.TextTransparency = 0.4
+	self.legenda1.TextStrokeTransparency = 0.85
+	return self
+end
+
+-- Mostra um texto por um tempo; um texto novo no mesmo lugar substitui o anterior.
+function Interface:mostrarTexto(rotulo, mensagem, duracao)
+	self.ids[rotulo] = (self.ids[rotulo] or 0) + 1
+	local id = self.ids[rotulo]
+	rotulo.Text = mensagem
+	aparecerTexto(rotulo, 0.35)
+	task.delay(duracao or 3, function()
+		if self.ids[rotulo] == id then
+			sumirTexto(rotulo, 0.7)
+		end
+	end)
+end
+
+function Interface:aviso(mensagem, duracao)
+	self:mostrarTexto(self.avisoTexto, mensagem, duracao)
+end
+
+function Interface:dica(mensagem, duracao)
+	self:mostrarTexto(self.dicaTexto, mensagem, duracao)
+end
+
+function Interface:nivel(nome)
+	self:mostrarTexto(self.tituloNivel, nome, 3.5)
+end
+
+function Interface:dicaControles()
+	local mensagem
+	if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then
+		mensagem = "Analógico: pedalar e virar   •   segure 👀 para olhar para trás"
+	elseif UserInputService.GamepadEnabled and not UserInputService.KeyboardEnabled then
+		mensagem = "Analógico: pedalar e virar   •   A: pular   •   segure L2 para olhar para trás"
+	else
+		mensagem = "W: pedalar   •   S: frear   •   A/D: virar   •   Espaço: pular   •   segure Q (ou o botão direito) para olhar para trás"
+	end
+	self:dica(mensagem, 9)
+end
+
+-- Como o jogador olha para trás neste aparelho (para os avisos).
+function Interface:comoOlhar()
+	if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then
+		return "segure 👀"
+	elseif UserInputService.GamepadEnabled and not UserInputService.KeyboardEnabled then
+		return "segure L2"
+	end
+	return "segure Q (ou o botão direito)"
+end
+
+function Interface:mostrarHUD(sim)
+	self.hud.Visible = sim
+end
+
+local function trocar(self, rotulo, valor)
+	if self.cache[rotulo] ~= valor then
+		self.cache[rotulo] = valor
+		rotulo.Text = valor
+	end
+end
+
+-- Chamado a cada quadro.
+function Interface:atualizar(d)
+	trocar(self, self.distancia, d.metros .. " m")
+	trocar(self, self.nomeNivel, d.nivel)
+	trocar(self, self.recorde, "recorde: " .. d.recorde .. " m")
+	trocar(self, self.velocimetro, d.kmh .. " km/h")
+
+	local f = math.clamp(d.folego, 0, 1)
+	self.folegoCheio.Size = UDim2.fromScale(f, 1)
+	self.folegoCheio.BackgroundColor3 = d.cansado and VERMELHO or BRANCO
+	self.barra.Visible = d.olhando or f < 0.995
+
+	local forca = 0.35 + 0.6 * d.perigo
+	if d.olhando then
+		forca = forca + 0.12
+	end
+	local transparencia = 1 - math.min(forca, 0.97)
+	for _, faixa in ipairs(self.faixas) do
+		faixa.BackgroundTransparency = transparencia
+	end
+end
+
+function Interface:clarao(forca, tempo)
+	self.flash.BackgroundTransparency = 1 - (forca or 0.8)
+	animar(self.flash, tempo or 0.5, { BackgroundTransparency = 1 })
+end
+
+function Interface:cortina(alvo, tempo)
+	return animar(self.preto, tempo or 0.6, { BackgroundTransparency = alvo })
+end
+
+-- Primeira vez: a legenda do vídeo. Espera terminar.
+function Interface:intro()
+	self.telaMorte.Visible = false
+	self.preto.BackgroundTransparency = 0
+	local l1, l2 = self.legenda1, self.legenda2
+	l1.TextTransparency = 1
+	l1.TextStrokeTransparency = 1
+	l1.Text = "POV: você foi pedalar..."
+	l2.Text = "...e entrou nos Backrooms."
+	task.wait(0.6)
+	aparecerTexto(l1, 0.6)
+	task.wait(1.7)
+	aparecerTexto(l2, 0.6)
+	task.wait(1.9)
+	sumirTexto(l1, 0.6)
+	sumirTexto(l2, 0.6)
+	self:cortina(1, 1.4)
+	task.wait(0.5)
+end
+
+-- Depois de ser pego: volta para a largada. Espera terminar.
+function Interface:renascer()
+	self.preto.BackgroundTransparency = 0
+	self.telaMorte.Visible = false
+	local l1 = self.legenda1
+	l1.Text = "De novo na trilha..."
+	aparecerTexto(l1, 0.4)
+	task.wait(1.1)
+	sumirTexto(l1, 0.4)
+	self:cortina(1, 0.9)
+	task.wait(0.3)
+end
+
+function Interface:mostrarMorte(metros, recorde)
+	self.preto.BackgroundTransparency = 0
+	self.morteInfo.Text = "Você pedalou " .. metros .. " m   •   recorde: " .. recorde .. " m"
+	self.morteTitulo.TextTransparency = 1
+	self.morteVolta.TextTransparency = 1
+	self.morteVolta.TextStrokeTransparency = 1
+	self.telaMorte.Visible = true
+	animar(self.morteTitulo, 0.25, { TextTransparency = 0 })
+	task.delay(1.2, function()
+		animar(self.morteVolta, 0.6, { TextTransparency = 0, TextStrokeTransparency = 0.55 })
+	end)
+end
+
+return Interface
+]]></ProtectedString>
+				</Properties>
+			</Item>
+			<Item class="LocalScript" referent="RBXFBD05D856F1B84F846EE4C8B19AF915E">
+				<Properties>
+					<string name="Name">RbxCharacterSounds</string>
+					<ProtectedString name="Source"><![CDATA[--[[
+	Vazio de propósito.
+
+	Um script com o nome "RbxCharacterSounds" aqui substitui os sons padrão do
+	personagem (passos, pulo). Em cima da bike não faz sentido ouvir passos.
+]]
+]]></ProtectedString>
+				</Properties>
+			</Item>
+			<Item class="ModuleScript" referent="RBX4CFD183248EF65C399823320C54DC728">
+				<Properties>
+					<string name="Name">Susto</string>
+					<ProtectedString name="Source"><![CDATA[--[[
+	SUSTO — duas coisas:
+	  1. descobre quais Mascarados você está vendo agora (o servidor congela
+	     quem está sendo visto);
+	  2. a cena final do vídeo: você cai na grama e a cara dele aparece em
+	     cima de você.
+]]
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local Mundo = require(ReplicatedStorage:WaitForChild("Mundo"))
+local Figura = require(ReplicatedStorage:WaitForChild("Figura"))
+
+local Susto = {}
+
+local parametros = RaycastParams.new()
+parametros.FilterType = Enum.RaycastFilterType.Exclude
+parametros.IgnoreWater = true
+
+-- O que não pode "tapar" a visão: você, os outros ciclistas, a câmera e os próprios Mascarados.
+function Susto.atualizarFiltro(camera)
+	local lista = { camera }
+	local pasta = Workspace:FindFirstChild("Monstros")
+	if pasta then
+		table.insert(lista, pasta)
+	end
+	for _, j in ipairs(Players:GetPlayers()) do
+		if j.Character then
+			table.insert(lista, j.Character)
+		end
+	end
+	parametros.FilterDescendantsInstances = lista
+end
+
+-- Um ponto do mundo está na tela, sem nada na frente?
+function Susto.pontoVisivel(camera, ponto)
+	local tela = camera:WorldToViewportPoint(ponto)
+	if tela.Z <= 0 then
+		return false
+	end
+	local vp = camera.ViewportSize
+	if tela.X < 0 or tela.Y < 0 or tela.X > vp.X or tela.Y > vp.Y then
+		return false
+	end
+	local origem = camera.CFrame.Position
+	return Workspace:Raycast(origem, ponto - origem, parametros) == nil
+end
+
+-- Nomes dos Mascarados que aparecem na sua tela (de qualquer jogador).
+function Susto.visiveis(camera, alcance)
+	Susto.atualizarFiltro(camera)
+	local vistos = {}
+	local pasta = Workspace:FindFirstChild("Monstros")
+	if not pasta then
+		return vistos
+	end
+	local origem = camera.CFrame.Position
+	local h = Config.ALTURA_MONSTRO
+	for _, modelo in ipairs(pasta:GetChildren()) do
+		local raiz = modelo:IsA("Model") and modelo.PrimaryPart
+		if raiz then
+			local base = raiz.Position
+			local longe = Vector3.new(base.X - origem.X, 0, base.Z - origem.Z).Magnitude
+			if longe <= alcance then
+				local lado = raiz.CFrame.RightVector * (h * 0.11)
+				local meio = base + Vector3.new(0, h * 0.6, 0)
+				local pontos = {
+					base + Vector3.new(0, h * 0.88, 0),
+					meio,
+					base + Vector3.new(0, h * 0.2, 0),
+					meio + lado,
+					meio - lado,
+				}
+				for _, p in ipairs(pontos) do
+					if Susto.pontoVisivel(camera, p) then
+						table.insert(vistos, modelo.Name)
+						break
+					end
+				end
+			end
+		end
+	end
+	return vistos
+end
+
+-- A cena do susto -----------------------------------------------------------------------
+local cena = nil
+
+function Susto.limpar()
+	if cena then
+		if cena.conexao then
+			cena.conexao:Disconnect()
+		end
+		if cena.modelo then
+			cena.modelo:Destroy()
+		end
+		if cena.luz then
+			cena.luz:Destroy()
+		end
+		cena = nil
+	end
+end
+
+-- Quanto falta para a superfície do modelo ficar onde queremos (o rosto pode estar
+-- mais à frente que o corpo, dependendo do modelo).
+local function medirRecuo(modelo, raiz, de, direcao, desejado)
+	local partes = {}
+	for _, d in ipairs(modelo:GetDescendants()) do
+		if d:IsA("BasePart") and d ~= raiz then
+			d.CanQuery = true
+			table.insert(partes, d)
+		end
+	end
+	local p = RaycastParams.new()
+	p.FilterType = Enum.RaycastFilterType.Include
+	p.FilterDescendantsInstances = { modelo }
+	local acerto = Workspace:Raycast(de, direcao * 12, p)
+	for _, d in ipairs(partes) do
+		d.CanQuery = false
+	end
+	if not acerto then
+		return 0
+	end
+	local distancia = (acerto.Position - de).Magnitude
+	return math.clamp(desejado - distancia, -1.5, 4)
+end
+
+-- Toca a cena inteira. aoTerminar() é chamada quando é hora da tela preta.
+function Susto.tocar(camera, ambiente, ui, aoTerminar)
+	Susto.limpar()
+	local estado = {}
+	cena = estado
+	camera.CameraType = Enum.CameraType.Scriptable
+
+	local inicio = camera.CFrame
+	local p0 = inicio.Position
+	local chao = Mundo.altura(p0.X, p0.Z) + 0.75
+	local giro = inicio - inicio.Position
+	-- deitado na grama, olhando para cima, torto
+	local fim = CFrame.new(p0.X, chao, p0.Z) * giro * CFrame.Angles(0.95, 0, 1.35)
+	local fov0 = camera.FieldOfView
+
+	ambiente:tocar("queda")
+	ui:clarao(0.3, 0.3)
+
+	local t = 0
+	local DISTANCIA = 3.4
+	local modelo, alturaRosto, ladoRosto, recuo = nil, 0, 0, 0
+	local terminou = false
+
+	local function colocarRosto(distancia)
+		-- de frente para a câmera e quase de cabeça para baixo, como alguém debruçado sobre você
+		local rosto = fim * CFrame.new(0, 0, -distancia) * CFrame.Angles(0, math.pi, 0) * CFrame.Angles(0, 0, 2.6)
+		modelo:PivotTo(rosto * CFrame.new(-ladoRosto, -alturaRosto, recuo))
+	end
+
+	estado.conexao = RunService.RenderStepped:Connect(function(dt)
+		t = t + dt
+		-- 1. a queda
+		if t < 0.55 then
+			local e = t / 0.55
+			camera.CFrame = inicio:Lerp(fim, e * e)
+		else
+			local tremor = 0.012 + math.max(0, 1 - (t - 0.55) * 2) * 0.03
+			camera.CFrame = fim * CFrame.Angles((math.random() - 0.5) * tremor, (math.random() - 0.5) * tremor, 0)
+		end
+
+		-- 2. a cara dele
+		if not modelo and t >= 0.95 then
+			local raiz
+			modelo, raiz = Figura.criar(true)
+			alturaRosto = modelo:GetAttribute("AlturaRosto") or Config.ALTURA_MONSTRO * Config.ALTURA_ROSTO
+			ladoRosto = modelo:GetAttribute("LadoRosto") or 0
+			modelo.Parent = camera
+			estado.modelo = modelo
+			colocarRosto(DISTANCIA)
+			recuo = medirRecuo(modelo, raiz, fim.Position, fim.LookVector, DISTANCIA - 0.6)
+			colocarRosto(DISTANCIA)
+
+			local luz = Instance.new("Part")
+			luz.Name = "LuzDoSusto"
+			luz.Anchored = true
+			luz.CanCollide = false
+			luz.CanQuery = false
+			luz.CanTouch = false
+			luz.Transparency = 1
+			luz.Size = Vector3.new(0.2, 0.2, 0.2)
+			luz.CFrame = fim * CFrame.new(0, 0.8, 0.4)
+			local ponto = Instance.new("PointLight")
+			ponto.Range = 10
+			ponto.Brightness = 1.6
+			ponto.Color = Color3.fromRGB(215, 225, 255)
+			ponto.Parent = luz
+			luz.Parent = camera
+			estado.luz = luz
+
+			ambiente:tocar("grito")
+			ui:clarao(0.85, 0.45)
+		end
+		if modelo then
+			local k = math.clamp((t - 0.95) / 1.3, 0, 1)
+			local tremido = (math.random() - 0.5) * 0.05
+			colocarRosto(DISTANCIA - 1.1 * k + tremido)
+			camera.FieldOfView = fov0 + (46 - fov0) * math.min(1, (t - 0.95) / 0.25)
+		end
+
+		-- 3. tela preta
+		if not terminou and t >= 2.3 then
+			terminou = true
+			if aoTerminar then
+				aoTerminar()
+			end
+		end
+	end)
+end
+
+return Susto
+]]></ProtectedString>
+				</Properties>
+			</Item>
+		</Item>
+		<Item class="StarterCharacterScripts" referent="RBXAF0422EDFE4ACCD4D73118BDC07F8F79">
+			<Properties>
+				<string name="Name">StarterCharacterScripts</string>
+			</Properties>
+			<Item class="LocalScript" referent="RBXA303CB39BCFB348B83DC4C3E5E954024">
+				<Properties>
+					<string name="Name">Animate</string>
+					<ProtectedString name="Source"><![CDATA[--[[
+	Vazio de propósito.
+
+	Um script com o nome "Animate" aqui substitui a animação padrão do Roblox
+	(andar, correr, pular). Em cima da bike ela ficaria estranha: a pose de
+	quem pedala é feita pelo script Ambiente, no lugar dela.
+]]
+]]></ProtectedString>
+				</Properties>
+			</Item>
+		</Item>
+	</Item>
+	<Item class="Players" referent="RBX60FFEC96F7F95F35D85C86FE2238AEAF">
+		<Properties>
+			<string name="Name">Players</string>
+			<bool name="CharacterAutoLoads">false</bool>
+		</Properties>
+	</Item>
+	<Item class="SoundService" referent="RBX24F7431F861264E9922235AB251443C0">
+		<Properties>
+			<string name="Name">SoundService</string>
+		</Properties>
+	</Item>
+</roblox>

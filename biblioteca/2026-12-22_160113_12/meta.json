@@ -1,0 +1,58 @@
+{
+  "id": "2026-12-22_160113_12",
+  "nome": "12",
+  "criadoEm": "2026-12-22T19:01:13.527Z",
+  "motor": "trellis",
+  "motorNome": "TRELLIS · com textura",
+  "descricao": null,
+  "prompt": null,
+  "estado": "pronto",
+  "imagem": "entrada.png",
+  "seed": 1785122624,
+  "original": {
+    "triangles": 9492,
+    "meshes": 1,
+    "materials": 1,
+    "textures": [
+      {
+        "mime": "image/png",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1334412
+      }
+    ],
+    "size": [
+      0.524,
+      0.999,
+      0.996
+    ]
+  },
+  "roblox": {
+    "trianglesBefore": 9492,
+    "trianglesAfter": 9492,
+    "meshes": 1,
+    "materials": 1,
+    "textures": [
+      {
+        "mime": "image/png",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 2051222
+      }
+    ],
+    "sizeStuds": [
+      4.99,
+      5,
+      2.63
+    ],
+    "settings": {
+      "maxTris": 10000,
+      "textureSize": 1024,
+      "heightStuds": 5,
+      "rotateY": 270
+    },
+    "warnings": [],
+    "geradoEm": "2026-12-22T19:04:22.656Z"
+  },
+  "thumb": true
+}

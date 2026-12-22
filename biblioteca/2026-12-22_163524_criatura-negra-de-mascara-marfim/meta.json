@@ -1,0 +1,12 @@
+{
+  "id": "2026-12-22_163524_criatura-negra-de-mascara-marfim",
+  "nome": "Criatura negra de máscara marfim",
+  "criadoEm": "2026-12-22T19:35:24.794Z",
+  "motor": "hunyuan21",
+  "motorNome": "Hunyuan3D-2.1 · textura PBR",
+  "descricao": null,
+  "prompt": null,
+  "estado": "erro",
+  "imagem": "entrada.png",
+  "erro": "A sua cota grátis de GPU do Hugging Face acabou por hoje. Ela volta em 23:23:46. Enquanto isso, use um motor que reserva menos GPU (ex.: \"só a forma\") ou o motor \"Meu servidor\" com o Colab."
+}

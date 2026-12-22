@@ -1,0 +1,23 @@
+{
+  "name": "forja3d",
+  "version": "1.0.0",
+  "description": "Gerador gratuito de modelos 3D (texto/imagem -> 3D) com exportação otimizada para Roblox Studio",
+  "main": "server.mjs",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "@gradio/client": "^2.9.0",
+    "meshoptimizer": "^1.3.0",
+    "sharp": "^0.35.6",
+    "three": "^0.188.0"
+  }
+}

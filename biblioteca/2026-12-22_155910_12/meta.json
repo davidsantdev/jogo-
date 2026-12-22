@@ -1,0 +1,12 @@
+{
+  "id": "2026-12-22_155910_12",
+  "nome": "12",
+  "criadoEm": "2026-12-22T18:59:10.778Z",
+  "motor": "hunyuan2",
+  "motorNome": "Hunyuan3D-2 · com textura",
+  "descricao": null,
+  "prompt": null,
+  "estado": "erro",
+  "imagem": "entrada.png",
+  "erro": "O modelo devolveu um erro: \"name 'texgen_worker' is not defined\""
+}

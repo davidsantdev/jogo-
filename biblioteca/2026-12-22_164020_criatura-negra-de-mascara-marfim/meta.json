@@ -1,0 +1,58 @@
+{
+  "id": "2026-12-22_164020_criatura-negra-de-mascara-marfim",
+  "nome": "Criatura negra de máscara marfim",
+  "criadoEm": "2026-12-22T19:40:20.000Z",
+  "motor": "trellis",
+  "motorNome": "TRELLIS · com textura",
+  "descricao": null,
+  "prompt": null,
+  "estado": "pronto",
+  "imagem": "entrada.png",
+  "seed": 2144982036,
+  "original": {
+    "triangles": 6371,
+    "meshes": 1,
+    "materials": 1,
+    "textures": [
+      {
+        "mime": "image/png",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1480916
+      }
+    ],
+    "size": [
+      0.541,
+      0.999,
+      0.451
+    ]
+  },
+  "roblox": {
+    "trianglesBefore": 6371,
+    "trianglesAfter": 6371,
+    "meshes": 1,
+    "materials": 1,
+    "textures": [
+      {
+        "mime": "image/png",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 2040118
+      }
+    ],
+    "sizeStuds": [
+      2.71,
+      5,
+      2.26
+    ],
+    "settings": {
+      "maxTris": 10000,
+      "textureSize": 1024,
+      "heightStuds": 5,
+      "rotateY": 0
+    },
+    "warnings": [],
+    "geradoEm": "2026-12-22T19:51:15.415Z"
+  },
+  "thumb": true
+}
